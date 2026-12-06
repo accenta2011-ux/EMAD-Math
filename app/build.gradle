@@ -3,5 +3,5 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.emad.math'
     compileSdk 35
-    defaultConfig { applicationId 'com.emad.math'; minSdk 23; targetSdk 35; versionCode 4; versionName '2.2' }
+    defaultConfig { applicationId 'com.emad.math'; minSdk 23; targetSdk 35; versionCode 5; versionName '3.0' }
 }

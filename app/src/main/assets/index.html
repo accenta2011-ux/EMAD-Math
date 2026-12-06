@@ -27,6 +27,28 @@ input,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:11px
 button{cursor:pointer}.history-item{display:flex;justify-content:space-between;align-items:center;gap:8px}.history-item button{border:0;background:#f1f4f8;border-radius:8px;padding:7px}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.tab{padding:10px;font-size:12px}}
 
+.speed-card{text-align:center;padding:18px;background:linear-gradient(160deg,#10233f,#173d65);color:white;border-radius:18px;margin-top:12px}
+.speed-card h2{color:white}
+.speed-gauge{width:min(100%,290px);display:block;margin:10px auto}
+.speed-number{font-size:48px;font-weight:900;fill:white}
+.speed-unit{font-size:15px;fill:#dcecff}
+.speed-track{fill:none;stroke:#ffffff25;stroke-width:13}
+.speed-progress{fill:none;stroke:#e0ad42;stroke-width:13;stroke-linecap:round;stroke-dasharray:553;stroke-dashoffset:553;transform:rotate(-90deg);transform-origin:120px 120px;transition:stroke-dashoffset .4s}
+.speed-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.speed-units{display:flex;justify-content:center;gap:8px;margin:8px}
+.speed-units button{border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:9px;padding:9px 20px;font-weight:bold}
+.speed-units button.active{background:#e0ad42;color:#10233f}
+.speed-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
+.speed-info div{background:#ffffff12;padding:10px;border-radius:10px;font-size:13px}
+.speed-info strong{display:block;margin-top:5px;color:#e0ad42}
+.noise-card{text-align:center;padding:20px;background:linear-gradient(160deg,#10233f,#173d65);color:white;border-radius:18px;margin-top:12px}
+.noise-card h2{color:white}
+.noise-number{font-size:54px;font-weight:900;color:#e0ad42;margin:18px 0 4px}
+.noise-unit{font-size:17px;color:#dcecff}
+.noise-meter{height:16px;background:#ffffff25;border-radius:20px;overflow:hidden;margin:22px 5px}
+.noise-fill{height:100%;width:0;background:#e0ad42;border-radius:20px;transition:width .3s}
+.noise-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.noise-status{margin-top:15px;background:#ffffff12;padding:12px;border-radius:10px}
 .calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
 .calc-keys button{border:0;border-radius:10px;padding:13px 4px;background:#e8eef6;color:#183553;font-size:17px;font-weight:bold;min-width:0}
 .calc-keys button.op{background:#dcecff;color:#145b91}
@@ -48,6 +70,8 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
  <button class="tab" data-page="geometry" data-i="tabGeometry">الهندسة</button>
  <button class="tab" data-page="formula" data-i="tabFormula">القوانين</button>
  <button class="tab" data-page="history" data-i="tabHistory">السجل</button>
+ <button class="tab" data-page="speedometer" data-i="tabGPS">عداد السيارة</button>
+ <button class="tab" data-page="noise" data-i="tabNoise">مقياس الضوضاء</button>
 </nav>
 
 <section id="convert">
@@ -64,7 +88,7 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
 <section id="calc" class="hidden">
  <div class="card">
   <h2 data-i="scientificCalc">الحاسبة العلمية</h2>
-  <label data-i="expression">العملية الحسابية</label><input id="expression" placeholder="أدخل العملية الحسابية" inputmode="text" autocomplete="off">
+  <label data-i="expression">العملية الحسابية</label><input id="expression" placeholder="استخدم أزرار الحاسبة" inputmode="none" autocomplete="off" readonly>
   <div class="calc-keys" id="calcKeys">
    <button type="button" class="action" data-action="clear">AC</button>
    <button type="button" data-key="(">(</button>
@@ -118,6 +142,57 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
  </div>
 </section>
 
+<section id="speedometer" class="hidden">
+ <div class="card">
+  <h2 data-i="gpsTitle">عداد سرعة السيارة GPS</h2>
+  <p class="hint" data-i="gpsHint">يعرض السرعة المقدرة من استقبال GPS. استخدمه كأداة معلوماتية فقط.</p>
+  <div class="speed-card">
+   <h2 data-i="vehicleSpeed">سرعة المركبة</h2>
+   <svg class="speed-gauge" viewBox="0 0 240 240" role="img" aria-label="عداد السرعة">
+    <circle class="speed-track" cx="120" cy="120" r="88"/>
+    <circle class="speed-progress" id="speedProgress" cx="120" cy="120" r="88"/>
+    <text class="speed-number" id="speedNumber" x="120" y="119" text-anchor="middle" dominant-baseline="middle">0</text>
+    <text class="speed-unit" id="speedUnitLabel" x="120" y="151" text-anchor="middle">km/h</text>
+   </svg>
+   <div class="speed-units">
+    <button type="button" class="active" data-speed-unit="kmh">km/h</button>
+    <button type="button" data-speed-unit="mph">mph</button>
+   </div>
+   <div class="speed-controls">
+    <button class="btn gold" id="gpsStart" type="button" data-i="gpsStart">تشغيل GPS</button>
+    <button class="btn secondary" id="gpsStop" type="button" data-i="gpsStop">إيقاف</button>
+   </div>
+   <div class="speed-info">
+    <div><span data-i="gpsStatusLabel">حالة GPS</span><strong id="gpsStatus">متوقف</strong></div>
+    <div><span data-i="gpsAccuracyLabel">دقة الموقع</span><strong id="gpsAccuracy">—</strong></div>
+   </div>
+  </div>
+  <p class="hint" data-i="gpsSafety">قد تتأثر القراءة بالمباني والأنفاق وضعف الإشارة. لا تعتمد عليه بديلاً عن عداد السيارة، ولا تتفاعل مع الهاتف أثناء القيادة.</p>
+ </div>
+</section>
+
+<section id="noise" class="hidden">
+ <div class="card">
+  <h2 data-i="noiseTitle">مقياس شدة الضوضاء</h2>
+  <p class="hint" data-i="noiseHint">قراءة تقريبية لمستوى الصوت المحيط باستخدام ميكروفون الهاتف.</p>
+  <div class="noise-card">
+   <h2 data-i="noiseLevel">مستوى الصوت</h2>
+   <div class="noise-number"><span id="noiseNumber">—</span></div>
+   <div class="noise-unit">dB (تقديري)</div>
+   <div class="noise-meter"><div class="noise-fill" id="noiseFill"></div></div>
+   <div class="noise-controls">
+    <button class="btn gold" type="button" id="noiseStart" data-i="noiseStart">تشغيل القياس</button>
+    <button class="btn secondary" type="button" id="noiseStop" data-i="noiseStop">إيقاف</button>
+   </div>
+   <div class="noise-status">
+    <span data-i="noiseStatusLabel">الحالة:</span>
+    <strong id="noiseStatus">متوقف</strong>
+   </div>
+  </div>
+  <p class="hint" data-i="noiseWarning">القراءة تقريبية وتتأثر بنوع الهاتف والميكروفون، وليست قياساً احترافياً أو معايراً. لا يتم تسجيل الصوت أو حفظه.</p>
+ </div>
+</section>
+
 <section id="formula" class="hidden">
  <div class="card">
   <h2 data-i="lawsTitle">القوانين والمعادلات</h2>
@@ -136,8 +211,8 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
 </main>
 <script>
 const translations={
-ar:{subtitle:'موسوعة التحويلات والمعادلات',tagline:'أدوات علمية وهندسية تعمل دون اتصال بالإنترنت',tabConvert:'التحويلات',tabCalc:'الحاسبة',tabGeometry:'الهندسة',tabFormula:'القوانين',tabHistory:'السجل',converterTitle:'محول الوحدات العالمي',measureType:'نوع القياس',fromUnit:'من وحدة',toUnit:'إلى وحدة',value:'القيمة',offline:'تتم الحسابات على جهازك ولا تحتاج إلى إنترنت.',scientificCalc:'الحاسبة العلمية',expression:'العملية الحسابية',calculate:'احسب',clear:'مسح',geometryTitle:'حاسبة الهندسة',shape:'الشكل الهندسي',square:'مربع',rectangle:'مستطيل',triangle:'مثلث (قاعدة وارتفاع)',circle:'دائرة',cube:'مكعب',cylinder:'أسطوانة',lawsTitle:'القوانين والمعادلات',field:'المجال',historyTitle:'سجل العمليات',clearHistory:'مسح السجل',export:'نسخ السجل',savedLocal:'يُحفظ السجل والمفضلة على هذا الجهاز فقط.',favorites:'المفضلة',length:'الطول / Length',mass:'الكتلة / Mass',area:'المساحة / Area',volume:'الحجم / Volume',speed:'السرعة / Speed',time:'الزمن / Time',pressure:'الضغط / Pressure',energy:'الطاقة / Energy',power:'القدرة / Power',data:'البيانات / Data',temperature:'الحرارة / Temperature',angle:'الزاوية / Angle',frequency:'التردد / Frequency',force:'القوة / Force',torque:'عزم الدوران / Torque',voltage:'الجهد الكهربائي / Voltage',current:'التيار الكهربائي / Current',resistance:'المقاومة / Resistance',radius:'نصف القطر',side:'طول الضلع',width:'العرض',height:'الارتفاع',base:'القاعدة',lengthField:'الطول',result:'النتيجة',noHistory:'لا توجد عمليات محفوظة بعد.',remove:'حذف',favorite:'حفظ في المفضلة',conversion:'تحويل',calcRecord:'حساب',geoRecord:'هندسة'},
-en:{subtitle:'Conversions & Equations Encyclopedia',tagline:'Scientific and engineering tools that work offline',tabConvert:'Converter',tabCalc:'Calculator',tabGeometry:'Geometry',tabFormula:'Formulas',tabHistory:'History',converterTitle:'Universal Unit Converter',measureType:'Measurement type',fromUnit:'From unit',toUnit:'To unit',value:'Value',offline:'Calculations run on your device. No internet required.',scientificCalc:'Scientific Calculator',expression:'Expression',calculate:'Calculate',clear:'Clear',geometryTitle:'Geometry Calculator',shape:'Geometric shape',square:'Square',rectangle:'Rectangle',triangle:'Triangle (base & height)',circle:'Circle',cube:'Cube',cylinder:'Cylinder',lawsTitle:'Laws & Equations',field:'Field',historyTitle:'Calculation History',clearHistory:'Clear history',export:'Copy history',savedLocal:'History and favorites are stored only on this device.',favorites:'Favorites',length:'Length',mass:'Mass',area:'Area',volume:'Volume',speed:'Speed',time:'Time',pressure:'Pressure',energy:'Energy',power:'Power',data:'Digital data',temperature:'Temperature',angle:'Angle',frequency:'Frequency',force:'Force',torque:'Torque',voltage:'Voltage',current:'Current',resistance:'Resistance',radius:'Radius',side:'Side length',width:'Width',height:'Height',base:'Base',lengthField:'Length',result:'Result',noHistory:'No saved operations yet.',remove:'Delete',favorite:'Save favorite',conversion:'Conversion',calcRecord:'Calculation',geoRecord:'Geometry'}
+ar:{subtitle:'موسوعة التحويلات والمعادلات',tagline:'أدوات علمية وهندسية تعمل دون اتصال بالإنترنت',tabConvert:'التحويلات',tabCalc:'الحاسبة',tabGeometry:'الهندسة',tabFormula:'القوانين',tabHistory:'السجل',tabGPS:'عداد السيارة',tabNoise:'مقياس الضوضاء',noiseTitle:'مقياس شدة الضوضاء',noiseHint:'قراءة تقريبية لمستوى الصوت المحيط باستخدام ميكروفون الهاتف.',noiseLevel:'مستوى الصوت',noiseStart:'تشغيل القياس',noiseStop:'إيقاف',noiseStatusLabel:'الحالة:',noiseWarning:'القراءة تقريبية وتتأثر بنوع الهاتف والميكروفون، وليست قياساً احترافياً أو معايراً. لا يتم تسجيل الصوت أو حفظه.',gpsTitle:'عداد سرعة السيارة GPS',gpsHint:'يعرض السرعة المقدرة من استقبال GPS. استخدمه كأداة معلوماتية فقط.',vehicleSpeed:'سرعة المركبة',gpsStart:'تشغيل GPS',gpsStop:'إيقاف',gpsStatusLabel:'حالة GPS',gpsAccuracyLabel:'دقة الموقع',gpsSafety:'قد تتأثر القراءة بالمباني والأنفاق وضعف الإشارة. لا تعتمد عليه بديلاً عن عداد السيارة، ولا تتفاعل مع الهاتف أثناء القيادة.',converterTitle:'محول الوحدات العالمي',measureType:'نوع القياس',fromUnit:'من وحدة',toUnit:'إلى وحدة',value:'القيمة',offline:'تتم الحسابات على جهازك ولا تحتاج إلى إنترنت.',scientificCalc:'الحاسبة العلمية',expression:'العملية الحسابية',calculate:'احسب',clear:'مسح',geometryTitle:'حاسبة الهندسة',shape:'الشكل الهندسي',square:'مربع',rectangle:'مستطيل',triangle:'مثلث (قاعدة وارتفاع)',circle:'دائرة',cube:'مكعب',cylinder:'أسطوانة',lawsTitle:'القوانين والمعادلات',field:'المجال',historyTitle:'سجل العمليات',clearHistory:'مسح السجل',export:'نسخ السجل',savedLocal:'يُحفظ السجل والمفضلة على هذا الجهاز فقط.',favorites:'المفضلة',length:'الطول / Length',mass:'الكتلة / Mass',area:'المساحة / Area',volume:'الحجم / Volume',speed:'السرعة / Speed',time:'الزمن / Time',pressure:'الضغط / Pressure',energy:'الطاقة / Energy',power:'القدرة / Power',data:'البيانات / Data',temperature:'الحرارة / Temperature',angle:'الزاوية / Angle',frequency:'التردد / Frequency',force:'القوة / Force',torque:'عزم الدوران / Torque',voltage:'الجهد الكهربائي / Voltage',current:'التيار الكهربائي / Current',resistance:'المقاومة / Resistance',radius:'نصف القطر',side:'طول الضلع',width:'العرض',height:'الارتفاع',base:'القاعدة',lengthField:'الطول',result:'النتيجة',noHistory:'لا توجد عمليات محفوظة بعد.',remove:'حذف',favorite:'حفظ في المفضلة',conversion:'تحويل',calcRecord:'حساب',geoRecord:'هندسة'},
+en:{subtitle:'Conversions & Equations Encyclopedia',tagline:'Scientific and engineering tools that work offline',tabConvert:'Converter',tabCalc:'Calculator',tabGeometry:'Geometry',tabFormula:'Formulas',tabHistory:'History',tabGPS:'Car Speed',tabNoise:'Noise Meter',noiseTitle:'Noise Level Meter',noiseHint:'Approximate ambient sound reading using the phone microphone.',noiseLevel:'Sound level',noiseStart:'Start measuring',noiseStop:'Stop',noiseStatusLabel:'Status:',noiseWarning:'Readings are approximate and depend on the phone and microphone. This is not a calibrated professional meter. Audio is not recorded or saved.',gpsTitle:'GPS Car Speedometer',gpsHint:'Displays estimated speed from GPS. For informational use only.',vehicleSpeed:'Vehicle speed',gpsStart:'Start GPS',gpsStop:'Stop',gpsStatusLabel:'GPS status',gpsAccuracyLabel:'Location accuracy',gpsSafety:'Buildings, tunnels and weak signals may affect readings. Do not use as a replacement for the vehicle speedometer or interact with the phone while driving.',converterTitle:'Universal Unit Converter',measureType:'Measurement type',fromUnit:'From unit',toUnit:'To unit',value:'Value',offline:'Calculations run on your device. No internet required.',scientificCalc:'Scientific Calculator',expression:'Expression',calculate:'Calculate',clear:'Clear',geometryTitle:'Geometry Calculator',shape:'Geometric shape',square:'Square',rectangle:'Rectangle',triangle:'Triangle (base & height)',circle:'Circle',cube:'Cube',cylinder:'Cylinder',lawsTitle:'Laws & Equations',field:'Field',historyTitle:'Calculation History',clearHistory:'Clear history',export:'Copy history',savedLocal:'History and favorites are stored only on this device.',favorites:'Favorites',length:'Length',mass:'Mass',area:'Area',volume:'Volume',speed:'Speed',time:'Time',pressure:'Pressure',energy:'Energy',power:'Power',data:'Digital data',temperature:'Temperature',angle:'Angle',frequency:'Frequency',force:'Force',torque:'Torque',voltage:'Voltage',current:'Current',resistance:'Resistance',radius:'Radius',side:'Side length',width:'Width',height:'Height',base:'Base',lengthField:'Length',result:'Result',noHistory:'No saved operations yet.',remove:'Delete',favorite:'Save favorite',conversion:'Conversion',calcRecord:'Calculation',geoRecord:'Geometry'}
 };
 let lang='ar';const $=id=>document.getElementById(id);
 function tr(k){return translations[lang][k]||k}
@@ -193,8 +268,94 @@ const formulas=[
 function renderFormulas(){let q=$('formulaSearch').value.toLowerCase(),c=$('formulaCat').value;let arr=formulas.filter(x=>(c==='all'||x[0]===c)&&(x[1]+' '+x[2]).toLowerCase().includes(q));$('formulaList').innerHTML=arr.map((x,i)=>`<div class="formula"><b>${x[1]} <span class="pill">${x[0]}</span></b>${x[2]}<button class="btn secondary" onclick="addFavorite('${encodeURIComponent(x[1]+' — '+x[2])}')">${tr('favorite')}</button></div>`).join('')||'<p class="hint">No results.</p>'}
 window.addFavorite=s=>{let v=decodeURIComponent(s);if(!favorites.includes(v))favorites.unshift(v);localStorage.setItem('emadFavorites',JSON.stringify(favorites));renderHistory()};
 $('formulaCat').onchange=renderFormulas;$('formulaSearch').oninput=renderFormulas;
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['convert','calc','geometry','formula','history'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page));});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['convert','calc','geometry','formula','history','speedometer','noise'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page));});
 renderHistory();renderFormulas();
+
+let speedUnit = 'kmh';
+let latestSpeedKmh = 0;
+
+function updateSpeedDisplay() {
+ let value = speedUnit === 'kmh' ? latestSpeedKmh : latestSpeedKmh / 1.609344;
+ $('speedNumber').textContent = String(Math.round(value));
+ $('speedUnitLabel').textContent = speedUnit === 'kmh' ? 'km/h' : 'mph';
+ let progress = Math.min(Math.max(latestSpeedKmh, 0), 240) / 240;
+ $('speedProgress').style.strokeDashoffset = String(553 * (1 - progress));
+}
+
+document.querySelectorAll('[data-speed-unit]').forEach(button => {
+ button.onclick = () => {
+  speedUnit = button.dataset.speedUnit;
+  document.querySelectorAll('[data-speed-unit]').forEach(b => b.classList.toggle('active', b === button));
+  updateSpeedDisplay();
+ };
+});
+
+$('gpsStart').onclick = () => {
+ if (!window.AndroidGPS) {
+  $('gpsStatus').textContent = 'غير متاح';
+  return;
+ }
+ $('gpsStatus').textContent = lang === 'ar' ? 'جارٍ التشغيل...' : 'Starting...';
+ window.AndroidGPS.startGps();
+};
+
+$('gpsStop').onclick = () => {
+ if (window.AndroidGPS) window.AndroidGPS.stopGps();
+};
+
+window.onGpsStarted = () => {
+ $('gpsStatus').textContent = lang === 'ar' ? 'يعمل' : 'Active';
+};
+
+window.onGpsUpdate = (kmh, accuracy) => {
+ if (!Number.isFinite(kmh) || kmh < 0) return;
+ latestSpeedKmh = kmh;
+ updateSpeedDisplay();
+ $('gpsStatus').textContent = lang === 'ar' ? 'متصل' : 'Connected';
+ $('gpsAccuracy').textContent = accuracy >= 0 ? fmt(accuracy) + ' m' : '—';
+};
+
+window.onGpsStopped = () => {
+ latestSpeedKmh = 0;
+ updateSpeedDisplay();
+ $('gpsStatus').textContent = lang === 'ar' ? 'متوقف' : 'Stopped';
+};
+
+window.onGpsError = message => {
+ $('gpsStatus').textContent = message;
+};
+
+$('noiseStart').onclick = () => {
+ if (!window.AndroidGPS) {
+  $('noiseStatus').textContent = 'غير متاح';
+  return;
+ }
+ $('noiseStatus').textContent = lang === 'ar' ? 'جارٍ التشغيل...' : 'Starting...';
+ window.AndroidGPS.startNoise();
+};
+
+$('noiseStop').onclick = () => {
+ if (window.AndroidGPS) window.AndroidGPS.stopNoise();
+};
+
+window.onNoiseStarted = () => {
+ $('noiseStatus').textContent = lang === 'ar' ? 'يعمل' : 'Measuring';
+};
+
+window.onNoiseUpdate = db => {
+ if (!Number.isFinite(db)) return;
+ $('noiseNumber').textContent = Math.round(db);
+ $('noiseFill').style.width = Math.min(100, Math.max(0, db / 120 * 100)) + '%';
+};
+
+window.onNoiseStopped = () => {
+ $('noiseStatus').textContent = lang === 'ar' ? 'متوقف' : 'Stopped';
+};
+
+window.onNoiseError = message => {
+ $('noiseStatus').textContent = message;
+};
+
 $('calcKeys').onclick=e=>{let b=e.target.closest('button');if(!b)return;let input=$('expression');if(b.dataset.action==='clear'){$('clearCalc').click();return;}if(b.dataset.action==='calculate'){$('calculate').click();return;}if(b.dataset.action==='backspace'){let a=input.selectionStart,z=input.selectionEnd;if(a===z&&a>0)a--;input.setRangeText('',a,z,'end');input.focus();return;}let v=b.dataset.key;if(v){let a=input.selectionStart,z=input.selectionEnd;input.setRangeText(v,a,z,'end');input.focus();}};
 </script>
 </body>
