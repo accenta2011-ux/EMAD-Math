@@ -26,6 +26,13 @@ input,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:11px
 .small{font-size:12px;color:var(--muted)}.pill{display:inline-block;background:#fff3d8;color:#82580d;padding:4px 8px;border-radius:20px;font-size:11px;margin-inline-start:5px}
 button{cursor:pointer}.history-item{display:flex;justify-content:space-between;align-items:center;gap:8px}.history-item button{border:0;background:#f1f4f8;border-radius:8px;padding:7px}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.tab{padding:10px;font-size:12px}}
+
+.calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.calc-keys button{border:0;border-radius:10px;padding:13px 4px;background:#e8eef6;color:#183553;font-size:17px;font-weight:bold;min-width:0}
+.calc-keys button.op{background:#dcecff;color:#145b91}
+.calc-keys button.fn{background:#fff3d8;color:#82580d;font-size:14px}
+.calc-keys button.action{background:#10233f;color:#fff}
+
 </style>
 </head>
 <body>
@@ -57,7 +64,41 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
 <section id="calc" class="hidden">
  <div class="card">
   <h2 data-i="scientificCalc">الحاسبة العلمية</h2>
-  <label data-i="expression">العملية الحسابية</label><input id="expression" placeholder="(25+5)*3 أو sqrt(81)" inputmode="decimal">
+  <label data-i="expression">العملية الحسابية</label><input id="expression" placeholder="أدخل العملية الحسابية" inputmode="text" autocomplete="off">
+  <div class="calc-keys" id="calcKeys">
+   <button type="button" class="action" data-action="clear">AC</button>
+   <button type="button" data-key="(">(</button>
+   <button type="button" data-key=")">)</button>
+   <button type="button" data-action="backspace">⌫</button>
+   <button type="button" data-key="7">7</button>
+   <button type="button" data-key="8">8</button>
+   <button type="button" data-key="9">9</button>
+   <button type="button" class="op" data-key="÷">÷</button>
+   <button type="button" data-key="4">4</button>
+   <button type="button" data-key="5">5</button>
+   <button type="button" data-key="6">6</button>
+   <button type="button" class="op" data-key="×">×</button>
+   <button type="button" data-key="1">1</button>
+   <button type="button" data-key="2">2</button>
+   <button type="button" data-key="3">3</button>
+   <button type="button" class="op" data-key="-">−</button>
+   <button type="button" data-key="0">0</button>
+   <button type="button" data-key=".">.</button>
+   <button type="button" class="fn" data-key="%">%</button>
+   <button type="button" class="op" data-key="+">+</button>
+   <button type="button" class="fn" data-key="sin(">sin</button>
+   <button type="button" class="fn" data-key="cos(">cos</button>
+   <button type="button" class="fn" data-key="tan(">tan</button>
+   <button type="button" class="fn" data-key="sqrt(">√</button>
+   <button type="button" class="fn" data-key="log(">log</button>
+   <button type="button" class="fn" data-key="ln(">ln</button>
+   <button type="button" class="fn" data-key="^">xʸ</button>
+   <button type="button" class="fn" data-key="π">π</button>
+   <button type="button" class="fn" data-key="abs(">abs</button>
+   <button type="button" class="fn" data-key="(">(</button>
+   <button type="button" class="fn" data-key=")">)</button>
+   <button type="button" class="action" data-action="calculate">=</button>
+  </div>
   <div class="btnrow"><button class="btn" id="calculate" data-i="calculate">احسب</button><button class="btn secondary" id="clearCalc" data-i="clear">مسح</button></div>
   <div class="result" id="calcResult">—</div>
   <p class="hint">sin, cos, tan بالدرجات | sqrt, log, ln, abs, PI, ^</p>
@@ -135,9 +176,10 @@ window.deleteHistory=i=>{history.splice(i,1);localStorage.setItem('emadHistory',
 $('clearHistory').onclick=()=>{history=[];localStorage.setItem('emadHistory','[]');renderHistory()};
 $('exportHistory').onclick=()=>{let t=history.map(x=>x.date+' - '+x.text).join('\n');if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('Copied'));else alert(t||tr('noHistory'))};
 $('amount').addEventListener('change',()=>{convert();saveRecord('conversion',lastConversion||'')});
-function safeCalc(s){s=s.replace(/π/g,'PI').replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**');let names=['sqrt','sin','cos','tan','log','ln','abs','floor','ceil','round','PI'];if(!/^[0-9+\-*/().,%\sA-Za-z_]+$/.test(s))throw Error();let tokens=s.match(/[A-Za-z_]+/g)||[];if(tokens.some(t=>!names.includes(t)))throw Error();s=s.replace(/\bPI\b/g,'Math.PI').replace(/\bsqrt\(/g,'Math.sqrt(').replace(/\bsin\(/g,'Math.sin(Math.PI/180*').replace(/\bcos\(/g,'Math.cos(Math.PI/180*').replace(/\btan\(/g,'Math.tan(Math.PI/180*').replace(/\blog\(/g,'Math.log10(').replace(/\bln\(/g,'Math.log(').replace(/\babs\(/g,'Math.abs(').replace(/\bfloor\(/g,'Math.floor(').replace(/\bceil\(/g,'Math.ceil(').replace(/\bround\(/g,'Math.round(');return Function('"use strict";return ('+s+')')()}
-$('calculate').onclick=()=>{try{let s=$('expression').value,v=safeCalc(s),out=fmt(v);$('calcResult').textContent=out;saveRecord('calc',s+' = '+out)}catch(e){$('calcResult').textContent='Invalid expression'}};
-$('clearCalc').onclick=()=>{$('expression').value='';$('calcResult').textContent='—'};
+function safeCalc(s){s=s.replace(/π/g,'PI').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**');s=s.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');let names=['sqrt','sin','cos','tan','log','ln','abs','floor','ceil','round','PI'];if(!/^[0-9+\-*/().,%\sA-Za-z_]+$/.test(s))throw Error();let tokens=s.match(/[A-Za-z_]+/g)||[];if(tokens.some(t=>!names.includes(t)))throw Error();s=s.replace(/\bPI\b/g,'Math.PI').replace(/\bsqrt\(/g,'Math.sqrt(').replace(/\bsin\(/g,'Math.sin(Math.PI/180*').replace(/\bcos\(/g,'Math.cos(Math.PI/180*').replace(/\btan\(/g,'Math.tan(Math.PI/180*').replace(/\blog\(/g,'Math.log10(').replace(/\bln\(/g,'Math.log(').replace(/\babs\(/g,'Math.abs(').replace(/\bfloor\(/g,'Math.floor(').replace(/\bceil\(/g,'Math.ceil(').replace(/\bround\(/g,'Math.round(');let v=Function('"use strict";return ('+s+')')();if(!Number.isFinite(v))throw Error();return v;}
+function fractionText(v){if(!Number.isFinite(v)||Math.abs(v)>1000000)return '';for(let d=1;d<=10000;d++){let n=Math.round(v*d);if(Math.abs(v-n/d)<1e-10*Math.max(1,Math.abs(v))){if(d===1)return '';function gcd(a,b){return b?gcd(b,a%b):a;}let g=gcd(Math.abs(n),d);return (n/g)+'/'+(d/g);}}return '';}
+$('calculate').onclick=()=>{try{let s=$('expression').value,v=safeCalc(s),out=fmt(v),frac=fractionText(v);$('calcResult').textContent=out+(frac?'  ('+frac+')':'');saveRecord('calc',s+' = '+out+(frac?' ('+frac+')':''));}catch(e){$('calcResult').textContent='تحقق من العملية الحسابية';}};
+$('clearCalc').onclick=()=>{$('expression').value='';$('calcResult').textContent='—';};
 const geometryLabels={side:'side',length:'lengthField',width:'width',base:'base',height:'height',radius:'radius'};
 function renderGeometryInputs(){let sh=$('shape').value,fields=sh==='square'||sh==='cube'?['side']:sh==='rectangle'?['length','width']:sh==='triangle'?['base','height']:sh==='circle'?['radius']:['radius','height'];$('geometryInputs').innerHTML=fields.map(k=>`<label>${tr(geometryLabels[k])}</label><input type="number" min="0" step="any" id="g_${k}" value="1">`).join('')}
 $('shape').onchange=renderGeometryInputs;renderGeometryInputs();
@@ -153,6 +195,7 @@ window.addFavorite=s=>{let v=decodeURIComponent(s);if(!favorites.includes(v))fav
 $('formulaCat').onchange=renderFormulas;$('formulaSearch').oninput=renderFormulas;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['convert','calc','geometry','formula','history'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page));});
 renderHistory();renderFormulas();
+$('calcKeys').onclick=e=>{let b=e.target.closest('button');if(!b)return;let input=$('expression');if(b.dataset.action==='clear'){$('clearCalc').click();return;}if(b.dataset.action==='calculate'){$('calculate').click();return;}if(b.dataset.action==='backspace'){let a=input.selectionStart,z=input.selectionEnd;if(a===z&&a>0)a--;input.setRangeText('',a,z,'end');input.focus();return;}let v=b.dataset.key;if(v){let a=input.selectionStart,z=input.selectionEnd;input.setRangeText(v,a,z,'end');input.focus();}};
 </script>
 </body>
 </html>
