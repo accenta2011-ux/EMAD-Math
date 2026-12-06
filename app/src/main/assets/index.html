@@ -1,35 +1,158 @@
-<!doctype html><n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10233f"><title>EMAD | التحويلات والمعادلات</title>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10233f">
+<title>EMAD Math 2.0</title>
 <style>
-:root{--bg:#f2f5fa;--navy:#10233f;--blue:#1769aa;--card:#fff;--muted:#65758b}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#17263b}.hero{background:linear-gradient(135deg,#10233f,#1769aa);color:white;padding:26px 18px 22px;border-radius:0 0 24px 24px}.brand{font-size:29px;font-weight:900;letter-spacing:2px}.hero p{margin:8px 0 0;color:#dcecff}.wrap{max-width:760px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;overflow:auto;margin:4px 0 14px}.tab{border:0;border-radius:12px;padding:11px 15px;background:#dfe8f3;color:#183553;font-weight:bold;white-space:nowrap}.tab.active{background:var(--navy);color:white}.card{background:white;border-radius:17px;padding:17px;margin:12px 0;box-shadow:0 4px 18px #1d355710}.card h2{font-size:18px;margin:0 0 14px;color:var(--navy)}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}input,select{width:100%;padding:13px;border:1px solid #d5deea;border-radius:11px;background:#fbfdff;font-size:16px;color:#17263b} .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{margin-top:14px;padding:15px;background:#eaf4ff;border-radius:12px;color:#0d4c80;font-size:20px;font-weight:bold;word-break:break-word}.hint{font-size:12px;color:var(--muted);line-height:1.7}.btn{background:var(--blue);color:white;border:0;padding:12px 16px;border-radius:11px;font-weight:bold;margin-top:12px;width:100%;font-size:15px}.formula{padding:12px;border:1px solid #e2e9f1;border-radius:12px;margin:9px 0}.formula b{color:#145b91;display:block;margin-bottom:5px}.hidden{display:none}.footer{text-align:center;color:#8090a3;font-size:12px;padding:22px}
-</style></head><body><header class="hero"><div class="brand">EMAD</div><div style="font-size:18px;font-weight:bold;margin-top:5px">موسوعة التحويلات والمعادلات</div><p>أداة رياضية شاملة تعمل دون اتصال بالإنترنت</p></header><main class="wrap"><nav class="tabs"><button class="tab active" data-page="convert">تحويل الوحدات</button><button class="tab" data-page="formula">المعادلات والقوانين</button><button class="tab" data-page="calc">الحاسبة العلمية</button></nav>
-<section id="convert"><div class="card"><h2>محول وحدات القياس العالمي</h2><label>نوع القياس</label><select id="category"></select><div class="grid"><div><label>من وحدة</label><select id="from"></select></div><div><label>إلى وحدة</label><select id="to"></select></div></div><label>القيمة</label><input id="amount" type="number" value="1" step="any"><div class="result" id="conversionResult">1</div><p class="hint">التحويلات تتم محلياً على جهازك ولا تحتاج إلى إنترنت.</p></div></section>
-<section id="formula" class="hidden"><div class="card"><h2>المعادلات والقوانين الرياضية</h2><label>اختر المجال</label><select id="formulaCat"><option value="all">جميع المجالات</option><option value="math">رياضيات</option><option value="geometry">هندسة</option><option value="physics">فيزياء</option><option value="finance">حسابات عامة</option></select><input id="formulaSearch" placeholder="ابحث عن قانون أو معادلة..."><div id="formulaList"></div></div></section>
-<section id="calc" class="hidden"><div class="card"><h2>الحاسبة العلمية</h2><label>أدخل العملية الحسابية</label><input id="expression" placeholder="مثال: (25+5)*3 أو sqrt(81)" inputmode="decimal"><button class="btn" id="calculate">احسب النتيجة</button><div class="result" id="calcResult">النتيجة تظهر هنا</div><p class="hint">العمليات المدعومة: الجمع والطرح والضرب والقسمة والأس والأساس والجذر والجيب وجيب التمام والظل واللوغاريتم. الزوايا بالدرجات.</p></div></section><div class="footer">EMAD • الإصدار 1.0 • يعمل دون إنترنت</div></main>
+:root{--bg:#f3f6fb;--navy:#10233f;--blue:#1769aa;--gold:#e0ad42;--card:#fff;--muted:#65758b;--line:#dce5ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#17263b}
+.hero{background:linear-gradient(135deg,#0b1930,#1769aa);color:#fff;padding:22px 17px 20px;border-radius:0 0 25px 25px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:30px;font-weight:900;letter-spacing:2px;color:#fff}.brand span{color:var(--gold)}
+.lang{border:1px solid #ffffff70;background:#ffffff18;color:white;border-radius:10px;padding:9px 13px;font-weight:bold}
+.hero h1{font-size:18px;margin:8px 0 4px}.hero p{color:#dcecff;font-size:13px;margin:0}
+.wrap{max-width:820px;margin:auto;padding:13px}.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 10px}
+.tab{border:0;border-radius:11px;padding:11px 13px;background:#e1eaf4;color:#183553;font-weight:bold;white-space:nowrap}
+.tab.active{background:var(--navy);color:#fff}.card{background:var(--card);border-radius:17px;padding:16px;margin:10px 0;box-shadow:0 4px 18px #1d355710}
+h2{font-size:18px;margin:0 0 12px;color:var(--navy)}h3{font-size:15px;color:var(--navy);margin:15px 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:11px;background:#fbfdff;font-size:15px;color:#17263b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{margin-top:13px;padding:14px;background:#eaf4ff;border-radius:12px;color:#0d4c80;font-size:19px;font-weight:bold;word-break:break-word}
+.btn{background:var(--blue);color:white;border:0;padding:12px 15px;border-radius:11px;font-weight:bold;margin-top:10px;width:100%;font-size:14px}
+.btn.secondary{background:#e8eef6;color:#183553}.btn.gold{background:#b98119;color:#fff}.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{font-size:12px;color:var(--muted);line-height:1.7}.formula,.history-item{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff}
+.formula b{color:#145b91;display:block;margin-bottom:5px}.hidden{display:none!important}.footer{text-align:center;color:#8090a3;font-size:12px;padding:20px}
+.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;background:#fff3d8;color:#82580d;padding:4px 8px;border-radius:20px;font-size:11px;margin-inline-start:5px}
+button{cursor:pointer}.history-item{display:flex;justify-content:space-between;align-items:center;gap:8px}.history-item button{border:0;background:#f1f4f8;border-radius:8px;padding:7px}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.tab{padding:10px;font-size:12px}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="top"><div class="brand">EMAD<span>.</span></div><button class="lang" id="langBtn">English</button></div>
+ <h1 data-i="subtitle">موسوعة التحويلات والمعادلات</h1>
+ <p data-i="tagline">أدوات علمية وهندسية تعمل دون اتصال بالإنترنت</p>
+</header>
+<main class="wrap">
+<nav class="tabs">
+ <button class="tab active" data-page="convert" data-i="tabConvert">التحويلات</button>
+ <button class="tab" data-page="calc" data-i="tabCalc">الحاسبة</button>
+ <button class="tab" data-page="geometry" data-i="tabGeometry">الهندسة</button>
+ <button class="tab" data-page="formula" data-i="tabFormula">القوانين</button>
+ <button class="tab" data-page="history" data-i="tabHistory">السجل</button>
+</nav>
+
+<section id="convert">
+ <div class="card">
+  <h2 data-i="converterTitle">محول الوحدات العالمي</h2>
+  <label data-i="measureType">نوع القياس</label><select id="category"></select>
+  <div class="grid"><div><label data-i="fromUnit">من وحدة</label><select id="from"></select></div><div><label data-i="toUnit">إلى وحدة</label><select id="to"></select></div></div>
+  <label data-i="value">القيمة</label><input id="amount" type="number" value="1" step="any">
+  <div class="result" id="conversionResult">1</div>
+  <p class="hint" data-i="offline">تتم الحسابات على جهازك ولا تحتاج إلى إنترنت.</p>
+ </div>
+</section>
+
+<section id="calc" class="hidden">
+ <div class="card">
+  <h2 data-i="scientificCalc">الحاسبة العلمية</h2>
+  <label data-i="expression">العملية الحسابية</label><input id="expression" placeholder="(25+5)*3 أو sqrt(81)" inputmode="decimal">
+  <div class="btnrow"><button class="btn" id="calculate" data-i="calculate">احسب</button><button class="btn secondary" id="clearCalc" data-i="clear">مسح</button></div>
+  <div class="result" id="calcResult">—</div>
+  <p class="hint">sin, cos, tan بالدرجات | sqrt, log, ln, abs, PI, ^</p>
+ </div>
+</section>
+
+<section id="geometry" class="hidden">
+ <div class="card">
+  <h2 data-i="geometryTitle">حاسبة الهندسة</h2>
+  <label data-i="shape">الشكل الهندسي</label>
+  <select id="shape">
+   <option value="square" data-i="square">مربع</option><option value="rectangle" data-i="rectangle">مستطيل</option><option value="triangle" data-i="triangle">مثلث (قاعدة وارتفاع)</option><option value="circle" data-i="circle">دائرة</option><option value="cube" data-i="cube">مكعب</option><option value="cylinder" data-i="cylinder">أسطوانة</option>
+  </select>
+  <div id="geometryInputs"></div>
+  <button class="btn" id="geoCalc" data-i="calculate">احسب</button>
+  <div class="result" id="geoResult">—</div>
+ </div>
+</section>
+
+<section id="formula" class="hidden">
+ <div class="card">
+  <h2 data-i="lawsTitle">القوانين والمعادلات</h2>
+  <label data-i="field">المجال</label>
+  <select id="formulaCat"><option value="all">الكل / All</option><option value="math">رياضيات / Math</option><option value="geometry">هندسة / Geometry</option><option value="physics">فيزياء / Physics</option><option value="electric">كهرباء / Electricity</option></select>
+  <input id="formulaSearch" placeholder="ابحث عن قانون / Search laws...">
+  <div id="formulaList"></div>
+ </div>
+</section>
+
+<section id="history" class="hidden">
+ <div class="card"><h2 data-i="historyTitle">سجل العمليات</h2><div class="btnrow"><button class="btn secondary" id="clearHistory" data-i="clearHistory">مسح السجل</button><button class="btn gold" id="exportHistory" data-i="export">نسخ السجل</button></div><div id="historyList"></div><p class="hint" data-i="savedLocal">يُحفظ السجل والمفضلة على هذا الجهاز فقط.</p></div>
+ <div class="card"><h2 data-i="favorites">المفضلة</h2><div id="favoritesList"></div></div>
+</section>
+<div class="footer">EMAD Math 2.0 • Offline tools</div>
+</main>
 <script>
-const units={
-'الطول':{'متر':1,'كيلومتر':1000,'سنتيمتر':.01,'مليمتر':.001,'ميكرومتر':1e-6,'ميل':1609.344,'ياردة':.9144,'قدم':.3048,'بوصة':.0254,'ميل بحري':1852},
-'الكتلة والوزن':{'كيلوغرام':1,'غرام':.001,'مليغرام':1e-6,'طن متري':1000,'رطل':.45359237,'أونصة':.028349523125,'قيراط':.0002},
-'المساحة':{'متر مربع':1,'كيلومتر مربع':1e6,'سنتيمتر مربع':.0001,'هكتار':10000,'فدان':4046.8564224,'قدم مربع':.09290304,'ياردة مربعة':.83612736,'فدان عراقي (دونم)':2500},
-'الحجم والسعة':{'متر مكعب':1,'لتر':.001,'مليلتر':1e-6,'سنتيمتر مكعب':1e-6,'غالون أمريكي':.003785411784,'غالون بريطاني':.00454609,'قدم مكعب':.0283168466,'كوب أمريكي':.0002365882365},
-'السرعة':{'متر/ثانية':1,'كيلومتر/ساعة':1/3.6,'ميل/ساعة':.44704,'قدم/ثانية':.3048,'عقدة':.514444},
-'الزمن':{'ثانية':1,'دقيقة':60,'ساعة':3600,'يوم':86400,'أسبوع':604800,'سنة (365 يوماً)':31536000,'ميلي ثانية':.001},
-'الضغط':{'باسكال':1,'كيلو باسكال':1000,'ميغاباسكال':1e6,'بار':100000,'ضغط جوي':101325,'PSI':6894.757293},
-'الطاقة':{'جول':1,'كيلوجول':1000,'سعرة حرارية':4.184,'كيلوواط ساعة':3600000,'إلكترون فولت':1.602176634e-19,'BTU':1055.05585},
-'القدرة':{'واط':1,'كيلوواط':1000,'ميغاواط':1e6,'حصان ميكانيكي':745.699872},
-'البيانات الرقمية':{'بت':1,'بايت':8,'كيلوبايت (1000 بايت)':8000,'ميغابايت (1000 كيلوبايت)':8e6,'غيغابايت (1000 ميغابايت)':8e9,'تيرابايت (1000 غيغابايت)':8e12,'كيبيبايت':8192,'ميبيبايت':8388608},
-'الحرارة':{'سيلسيوس':1,'فهرنهايت':1,'كلفن':1},
-'الزاوية':{'درجة':Math.PI/180,'راديان':1,'غراد':Math.PI/200}
+const translations={
+ar:{subtitle:'موسوعة التحويلات والمعادلات',tagline:'أدوات علمية وهندسية تعمل دون اتصال بالإنترنت',tabConvert:'التحويلات',tabCalc:'الحاسبة',tabGeometry:'الهندسة',tabFormula:'القوانين',tabHistory:'السجل',converterTitle:'محول الوحدات العالمي',measureType:'نوع القياس',fromUnit:'من وحدة',toUnit:'إلى وحدة',value:'القيمة',offline:'تتم الحسابات على جهازك ولا تحتاج إلى إنترنت.',scientificCalc:'الحاسبة العلمية',expression:'العملية الحسابية',calculate:'احسب',clear:'مسح',geometryTitle:'حاسبة الهندسة',shape:'الشكل الهندسي',square:'مربع',rectangle:'مستطيل',triangle:'مثلث (قاعدة وارتفاع)',circle:'دائرة',cube:'مكعب',cylinder:'أسطوانة',lawsTitle:'القوانين والمعادلات',field:'المجال',historyTitle:'سجل العمليات',clearHistory:'مسح السجل',export:'نسخ السجل',savedLocal:'يُحفظ السجل والمفضلة على هذا الجهاز فقط.',favorites:'المفضلة',length:'الطول / Length',mass:'الكتلة / Mass',area:'المساحة / Area',volume:'الحجم / Volume',speed:'السرعة / Speed',time:'الزمن / Time',pressure:'الضغط / Pressure',energy:'الطاقة / Energy',power:'القدرة / Power',data:'البيانات / Data',temperature:'الحرارة / Temperature',angle:'الزاوية / Angle',frequency:'التردد / Frequency',force:'القوة / Force',torque:'عزم الدوران / Torque',voltage:'الجهد الكهربائي / Voltage',current:'التيار الكهربائي / Current',resistance:'المقاومة / Resistance',radius:'نصف القطر',side:'طول الضلع',width:'العرض',height:'الارتفاع',base:'القاعدة',lengthField:'الطول',result:'النتيجة',noHistory:'لا توجد عمليات محفوظة بعد.',remove:'حذف',favorite:'حفظ في المفضلة',conversion:'تحويل',calcRecord:'حساب',geoRecord:'هندسة'},
+en:{subtitle:'Conversions & Equations Encyclopedia',tagline:'Scientific and engineering tools that work offline',tabConvert:'Converter',tabCalc:'Calculator',tabGeometry:'Geometry',tabFormula:'Formulas',tabHistory:'History',converterTitle:'Universal Unit Converter',measureType:'Measurement type',fromUnit:'From unit',toUnit:'To unit',value:'Value',offline:'Calculations run on your device. No internet required.',scientificCalc:'Scientific Calculator',expression:'Expression',calculate:'Calculate',clear:'Clear',geometryTitle:'Geometry Calculator',shape:'Geometric shape',square:'Square',rectangle:'Rectangle',triangle:'Triangle (base & height)',circle:'Circle',cube:'Cube',cylinder:'Cylinder',lawsTitle:'Laws & Equations',field:'Field',historyTitle:'Calculation History',clearHistory:'Clear history',export:'Copy history',savedLocal:'History and favorites are stored only on this device.',favorites:'Favorites',length:'Length',mass:'Mass',area:'Area',volume:'Volume',speed:'Speed',time:'Time',pressure:'Pressure',energy:'Energy',power:'Power',data:'Digital data',temperature:'Temperature',angle:'Angle',frequency:'Frequency',force:'Force',torque:'Torque',voltage:'Voltage',current:'Current',resistance:'Resistance',radius:'Radius',side:'Side length',width:'Width',height:'Height',base:'Base',lengthField:'Length',result:'Result',noHistory:'No saved operations yet.',remove:'Delete',favorite:'Save favorite',conversion:'Conversion',calcRecord:'Calculation',geoRecord:'Geometry'}
 };
-const $=id=>document.getElementById(id);const cat=$('category');Object.keys(units).forEach(x=>cat.add(new Option(x,x)));
-function fill(){let c=cat.value, names=Object.keys(units[c]);$('from').innerHTML='';$('to').innerHTML='';names.forEach((x,i)=>{$('from').add(new Option(x,x));$('to').add(new Option(x,x))});$('to').selectedIndex=Math.min(1,names.length-1);convert()}
-function convert(){let c=cat.value,a=Number($('amount').value),f=$('from').value,t=$('to').value;if(!Number.isFinite(a)){$('conversionResult').textContent='أدخل قيمة صحيحة';return}let v;if(c==='الحرارة'){let k=$('from').value;if(k==='سيلسيوس')v=a;else if(k==='فهرنهايت')v=(a-32)*5/9;else v=a-273.15;if(t==='فهرنهايت')v=v*9/5+32;else if(t==='كلفن')v+=273.15}else if(c==='الزاوية'){v=a*units[c][f]/units[c][t]}else v=a*units[c][f]/units[c][t];$('conversionResult').textContent=fmt(v)+' '+t}
-function fmt(n){if(!Number.isFinite(n))return 'غير معرف';return Number(n.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10})}
-cat.addEventListener('change',fill);['amount','from','to'].forEach(x=>$(x).addEventListener('input',convert));fill();
+let lang='ar';const $=id=>document.getElementById(id);
+function tr(k){return translations[lang][k]||k}
+function setLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{let k=e.dataset.i;if(translations[lang][k])e.textContent=tr(k)});$('langBtn').textContent=lang==='ar'?'English':'العربية';fillCategories();renderFormulas();renderGeometryInputs()}
+$('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';setLanguage()};
+const units={
+'length':{'Meter':1,'Kilometer':1000,'Centimeter':.01,'Millimeter':.001,'Micrometer':1e-6,'Mile':1609.344,'Yard':.9144,'Foot':.3048,'Inch':.0254,'Nautical mile':1852},
+'mass':{'Kilogram':1,'Gram':.001,'Milligram':1e-6,'Metric ton':1000,'Pound':.45359237,'Ounce':.028349523125},
+'area':{'Square meter':1,'Square kilometer':1e6,'Square centimeter':.0001,'Hectare':10000,'Acre':4046.8564224,'Square foot':.09290304,'Dunum (Iraqi)':2500},
+'volume':{'Cubic meter':1,'Liter':.001,'Milliliter':1e-6,'Cubic centimeter':1e-6,'US gallon':.003785411784,'UK gallon':.00454609,'Cubic foot':.0283168466},
+'speed':{'Meter/second':1,'Kilometer/hour':1/3.6,'Mile/hour':.44704,'Foot/second':.3048,'Knot':.514444},
+'time':{'Second':1,'Minute':60,'Hour':3600,'Day':86400,'Week':604800,'Year (365 days)':31536000,'Millisecond':.001},
+'pressure':{'Pascal':1,'Kilopascal':1000,'Megapascal':1e6,'Bar':100000,'Atmosphere':101325,'PSI':6894.757293},
+'energy':{'Joule':1,'Kilojoule':1000,'Calorie':4.184,'Kilowatt hour':3600000,'BTU':1055.05585},
+'power':{'Watt':1,'Kilowatt':1000,'Megawatt':1e6,'Mechanical horsepower':745.699872},
+'data':{'Bit':1,'Byte':8,'Kilobyte (1000 bytes)':8000,'Megabyte (1000 KB)':8e6,'Gigabyte (1000 MB)':8e9,'Terabyte (1000 GB)':8e12},
+'frequency':{'Hertz':1,'Kilohertz':1000,'Megahertz':1e6,'Gigahertz':1e9},
+'force':{'Newton':1,'Kilonewton':1000,'Dyne':1e-5,'Pound-force':4.448221615},
+'torque':{'Newton meter':1,'Kilonewton meter':1000,'Pound-force foot':1.35581795},
+'voltage':{'Volt':1,'Millivolt':.001,'Kilovolt':1000},
+'current':{'Ampere':1,'Milliampere':.001,'Microampere':1e-6},
+'resistance':{'Ohm':1,'Kiloohm':1000,'Megaohm':1e6}
+};
+const categoryKeys=['length','mass','area','volume','speed','time','pressure','energy','power','data','frequency','force','torque','voltage','current','resistance','temperature','angle'];
+const categoryNames={length:'length',mass:'mass',area:'area',volume:'volume',speed:'speed',time:'time',pressure:'pressure',energy:'energy',power:'power',data:'data',frequency:'frequency',force:'force',torque:'torque',voltage:'voltage',current:'current',resistance:'resistance',temperature:'temperature',angle:'angle'};
+function fillCategories(){let old=$('category').value;$('category').innerHTML='';categoryKeys.forEach(k=>$('category').add(new Option(tr(categoryNames[k]),k)));$('category').value=categoryKeys.includes(old)?old:'length';fillUnits()}
+function fillUnits(){let c=$('category').value,names=c==='temperature'?['Celsius','Fahrenheit','Kelvin']:c==='angle'?['Degree','Radian','Gradian']:Object.keys(units[c]);$('from').innerHTML='';$('to').innerHTML='';names.forEach(n=>{$('from').add(new Option(n,n));$('to').add(new Option(n,n))});$('to').selectedIndex=Math.min(1,names.length-1);convert()}
+function fmt(n){if(!Number.isFinite(n))return 'Undefined';return Number(n.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10})}
+function convert(){let c=$('category').value,a=Number($('amount').value),f=$('from').value,t=$('to').value;if(!Number.isFinite(a)){$('conversionResult').textContent='Enter a valid value';return}let v;if(c==='temperature'){let x=f==='Celsius'?a:f==='Fahrenheit'?(a-32)*5/9:a-273.15;v=t==='Celsius'?x:t==='Fahrenheit'?x*9/5+32:x+273.15}else if(c==='angle'){let factor={Degree:Math.PI/180,Radian:1,Gradian:Math.PI/200};v=a*factor[f]/factor[t]}else v=a*units[c][f]/units[c][t];let out=fmt(v)+' '+t;$('conversionResult').textContent=out;lastConversion=`${a} ${f} = ${out}`}
+$('category').onchange=fillUnits;['amount','from','to'].forEach(x=>$(x).addEventListener('input',convert));fillCategories();
+let history=JSON.parse(localStorage.getItem('emadHistory')||'[]'),favorites=JSON.parse(localStorage.getItem('emadFavorites')||'[]');
+function saveRecord(type,text){history.unshift({type,text,date:new Date().toLocaleString()});history=history.slice(0,60);localStorage.setItem('emadHistory',JSON.stringify(history));renderHistory()}
+function renderHistory(){let el=$('historyList');el.innerHTML=history.length?history.map((x,i)=>`<div class="history-item"><span>${escapeHtml(x.text)}<br><small>${escapeHtml(x.date)}</small></span><button onclick="deleteHistory(${i})">×</button></div>`).join(''):`<p class="hint">${tr('noHistory')}</p>`;$('favoritesList').innerHTML=favorites.length?favorites.map((x,i)=>`<div class="history-item"><span>${escapeHtml(x)}</span><button onclick="deleteFavorite(${i})">×</button></div>`).join(''):`<p class="hint">${tr('noHistory')}</p>`}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.deleteHistory=i=>{history.splice(i,1);localStorage.setItem('emadHistory',JSON.stringify(history));renderHistory()};window.deleteFavorite=i=>{favorites.splice(i,1);localStorage.setItem('emadFavorites',JSON.stringify(favorites));renderHistory()};
+$('clearHistory').onclick=()=>{history=[];localStorage.setItem('emadHistory','[]');renderHistory()};
+$('exportHistory').onclick=()=>{let t=history.map(x=>x.date+' - '+x.text).join('\n');if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('Copied'));else alert(t||tr('noHistory'))};
+$('amount').addEventListener('change',()=>{convert();saveRecord('conversion',lastConversion||'')});
+function safeCalc(s){s=s.replace(/π/g,'PI').replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**');let names=['sqrt','sin','cos','tan','log','ln','abs','floor','ceil','round','PI'];if(!/^[0-9+\-*/().,%\sA-Za-z_]+$/.test(s))throw Error();let tokens=s.match(/[A-Za-z_]+/g)||[];if(tokens.some(t=>!names.includes(t)))throw Error();s=s.replace(/\bPI\b/g,'Math.PI').replace(/\bsqrt\(/g,'Math.sqrt(').replace(/\bsin\(/g,'Math.sin(Math.PI/180*').replace(/\bcos\(/g,'Math.cos(Math.PI/180*').replace(/\btan\(/g,'Math.tan(Math.PI/180*').replace(/\blog\(/g,'Math.log10(').replace(/\bln\(/g,'Math.log(').replace(/\babs\(/g,'Math.abs(').replace(/\bfloor\(/g,'Math.floor(').replace(/\bceil\(/g,'Math.ceil(').replace(/\bround\(/g,'Math.round(');return Function('"use strict";return ('+s+')')()}
+$('calculate').onclick=()=>{try{let s=$('expression').value,v=safeCalc(s),out=fmt(v);$('calcResult').textContent=out;saveRecord('calc',s+' = '+out)}catch(e){$('calcResult').textContent='Invalid expression'}};
+$('clearCalc').onclick=()=>{$('expression').value='';$('calcResult').textContent='—'};
+const geometryLabels={side:'side',length:'lengthField',width:'width',base:'base',height:'height',radius:'radius'};
+function renderGeometryInputs(){let sh=$('shape').value,fields=sh==='square'||sh==='cube'?['side']:sh==='rectangle'?['length','width']:sh==='triangle'?['base','height']:sh==='circle'?['radius']:['radius','height'];$('geometryInputs').innerHTML=fields.map(k=>`<label>${tr(geometryLabels[k])}</label><input type="number" min="0" step="any" id="g_${k}" value="1">`).join('')}
+$('shape').onchange=renderGeometryInputs;renderGeometryInputs();
+$('geoCalc').onclick=()=>{let sh=$('shape').value,g=k=>Number($('g_'+k).value),r;if(sh==='square'){let a=g('side');r=`Area = ${fmt(a*a)} | Perimeter = ${fmt(4*a)}`}if(sh==='cube'){let a=g('side');r=`Volume = ${fmt(a**3)} | Surface area = ${fmt(6*a*a)}`}if(sh==='rectangle'){let a=g('length'),b=g('width');r=`Area = ${fmt(a*b)} | Perimeter = ${fmt(2*(a+b))}`}if(sh==='triangle'){let a=g('base'),b=g('height');r=`Area = ${fmt(a*b/2)}`}if(sh==='circle'){let a=g('radius');r=`Area = ${fmt(Math.PI*a*a)} | Circumference = ${fmt(2*Math.PI*a)}`}if(sh==='cylinder'){let a=g('radius'),b=g('height');r=`Volume = ${fmt(Math.PI*a*a*b)} | Surface area = ${fmt(2*Math.PI*a*(a+b))}`}if(Object.values(['side','length','width','base','height','radius']).some(k=>$( 'g_'+k)&&Number($('g_'+k).value)<0))r='Use positive values';$('geoResult').textContent=r;saveRecord('geometry',r)};
 const formulas=[
-['math','المتوسط الحسابي','مجموع القيم ÷ عددها'],['math','النسبة المئوية','(الجزء ÷ الكل) × 100'],['math','قانون التناسب','a/b = c/d  ⇒  a×d = b×c'],['math','المتتابعة الحسابية','الحد النوني: aₙ = a₁ + (n−1)d'],['math','المتتابعة الهندسية','الحد النوني: aₙ = a₁ × rⁿ⁻¹'],['math','المعادلة التربيعية','x = (−b ± √(b²−4ac)) / 2a'],['math','نظرية فيثاغورس','a² + b² = c²'],['geometry','محيط المربع','P = 4 × طول الضلع'],['geometry','مساحة المربع','A = الضلع²'],['geometry','مساحة المستطيل','A = الطول × العرض'],['geometry','محيط المستطيل','P = 2 × (الطول + العرض)'],['geometry','مساحة المثلث','A = ½ × القاعدة × الارتفاع'],['geometry','مساحة الدائرة','A = π × نق²'],['geometry','محيط الدائرة','C = 2 × π × نق'],['geometry','حجم المكعب','V = الضلع³'],['geometry','حجم متوازي المستطيلات','V = الطول × العرض × الارتفاع'],['geometry','حجم الأسطوانة','V = π × نق² × الارتفاع'],['geometry','حجم الكرة','V = ⁴⁄₃ × π × نق³'],['physics','السرعة','v = المسافة ÷ الزمن'],['physics','التسارع','a = (السرعة النهائية − الابتدائية) ÷ الزمن'],['physics','القوة (قانون نيوتن الثاني)','F = m × a'],['physics','الكثافة','ρ = الكتلة ÷ الحجم'],['physics','الضغط','P = القوة ÷ المساحة'],['physics','الشغل','W = القوة × الإزاحة'],['physics','القدرة','P = الشغل ÷ الزمن'],['physics','الطاقة الحركية','KE = ½ × m × v²'],['physics','طاقة الوضع','PE = m × g × h'],['physics','قانون أوم','V = I × R'],['physics','القدرة الكهربائية','P = V × I'],['finance','الفائدة البسيطة','الفائدة = أصل المبلغ × المعدل × الزمن'],['finance','السعر بعد الخصم','السعر الأصلي × (1 − نسبة الخصم ÷ 100)']
+['math','Arithmetic mean','Sum of values ÷ number of values'],['math','Percentage','(Part ÷ Whole) × 100'],['math','Quadratic equation','x = (−b ± √(b²−4ac)) / 2a'],['math','Pythagorean theorem','a² + b² = c²'],
+['geometry','Square area','A = side²'],['geometry','Rectangle area','A = length × width'],['geometry','Triangle area','A = ½ × base × height'],['geometry','Circle area','A = πr²'],['geometry','Cylinder volume','V = πr²h'],['geometry','Sphere volume','V = ⁴⁄₃πr³'],
+['physics','Speed','v = distance ÷ time'],['physics','Acceleration','a = Δv ÷ t'],['physics','Newton second law','F = m × a'],['physics','Density','ρ = mass ÷ volume'],['physics','Pressure','P = Force ÷ Area'],['physics','Kinetic energy','KE = ½mv²'],['physics','Potential energy','PE = mgh'],
+['electric','Ohm law','V = I × R'],['electric','Electric power','P = V × I'],['electric','Electrical energy','E = P × t'],['electric','Charge','Q = I × t']
 ];
-function showFormulas(){let q=$('formulaSearch').value.trim().toLowerCase(),c=$('formulaCat').value;let arr=formulas.filter(x=>(c==='all'||x[0]===c)&&(x[1]+' '+x[2]).toLowerCase().includes(q));$('formulaList').innerHTML=arr.map(x=>`<div class="formula"><b>${x[1]}</b>${x[2]}</div>`).join('')||'<p class="hint">لا توجد نتائج مطابقة.</p>'} $('formulaCat').onchange=showFormulas;$('formulaSearch').oninput=showFormulas;showFormulas();
-function safeCalc(s){s=s.replace(/π/g,'PI').replace(/×/g,'*').replace(/÷/g,'/').replace(/√\(/g,'sqrt(').replace(/√([0-9.]+)/g,'sqrt($1');let names=['sqrt','sin','cos','tan','log','ln','abs','floor','ceil','round','PI','pow'];let allowed=/^[0-9+\-*/().,%\sA-Za-z_]+$/;if(!allowed.test(s))throw Error('صيغة غير مدعومة');let tokens=s.match(/[A-Za-z_]+/g)||[];if(tokens.some(t=>!names.includes(t)))throw Error('استخدم الدوال المتاحة فقط');s=s.replace(/\^/g,'**').replace(/\bPI\b/g,'Math.PI').replace(/\bsqrt\(/g,'Math.sqrt(').replace(/\bsin\(/g,'Math.sin(Math.PI/180*').replace(/\bcos\(/g,'Math.cos(Math.PI/180*').replace(/\btan\(/g,'Math.tan(Math.PI/180*').replace(/\blog\(/g,'Math.log10(').replace(/\bln\(/g,'Math.log(').replace(/\babs\(/g,'Math.abs(').replace(/\bfloor\(/g,'Math.floor(').replace(/\bceil\(/g,'Math.ceil(').replace(/\bround\(/g,'Math.round(');return Function('"use strict";return ('+s+')')()}
-$('calculate').onclick=()=>{try{let v=safeCalc($('expression').value);$('calcResult').textContent=fmt(v)}catch(e){$('calcResult').textContent='تحقق من صيغة العملية'}};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['convert','formula','calc'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page))});
-</script></body></html>
+function renderFormulas(){let q=$('formulaSearch').value.toLowerCase(),c=$('formulaCat').value;let arr=formulas.filter(x=>(c==='all'||x[0]===c)&&(x[1]+' '+x[2]).toLowerCase().includes(q));$('formulaList').innerHTML=arr.map((x,i)=>`<div class="formula"><b>${x[1]} <span class="pill">${x[0]}</span></b>${x[2]}<button class="btn secondary" onclick="addFavorite('${encodeURIComponent(x[1]+' — '+x[2])}')">${tr('favorite')}</button></div>`).join('')||'<p class="hint">No results.</p>'}
+window.addFavorite=s=>{let v=decodeURIComponent(s);if(!favorites.includes(v))favorites.unshift(v);localStorage.setItem('emadFavorites',JSON.stringify(favorites));renderHistory()};
+$('formulaCat').onchange=renderFormulas;$('formulaSearch').oninput=renderFormulas;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['convert','calc','geometry','formula','history'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page));});
+renderHistory();renderFormulas();
+</script>
+</body>
+</html>
