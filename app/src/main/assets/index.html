@@ -201,6 +201,9 @@ body.dark .solar-card h3{color:#e6f2ff}
   <label>عدد الألواح المدخل يدوياً</label>
   <input id="solarPanelCount" type="number" min="1" step="1" value="3">
 
+  <label>قدرة العاكس (kW)</label>
+  <input id="solarInverterKw" type="number" min="0.1" step="any" value="3">
+
   <label>سعة البطارية (kWh)</label>
   <input id="solarBatteryKwh" type="number" min="0.1" step="any" value="16.07">
 
@@ -450,11 +453,12 @@ function calculateSolar(){
  const dod=Number($('solarDod').value);
  const efficiency=Number($('solarEfficiency').value);
  const pf=Number($('solarPf').value);
+ const inverterKw=Number($('solarInverterKw').value);
  const voltage=type==='three'?380:220;
  const out=$('solarResult');
 
  const values=[ampDay,dayHours,ampNight,nightHours,panelW,panelCount,
- batteryKwh,sun,dod,efficiency,pf];
+ batteryKwh,sun,dod,efficiency,pf,inverterKw];
 
  if(!values.every(Number.isFinite) ||
     ampDay<0 || dayHours<0 || ampNight<0 || nightHours<0 ||
@@ -462,7 +466,7 @@ function calculateSolar(){
     (ampDay>0 && dayHours<=0) ||
     (ampNight>0 && nightHours<=0) ||
     panelW<=0 || panelCount<1 || !Number.isInteger(panelCount) ||
-    batteryKwh<=0 || sun<=0 || dod<=0 || dod>100 ||
+    batteryKwh<=0 || inverterKw<=0 || sun<=0 || dod<=0 || dod>100 ||
     efficiency<=0 || efficiency>100 || pf<=0 || pf>1){
   out.textContent='تحقق من القيم المدخلة. يجب إدخال حمل نهاري أو ليلي موجب وعدد ألواح صحيح.';
   return;
@@ -471,6 +475,9 @@ function calculateSolar(){
  const phaseFactor=type==='three'?Math.sqrt(3):1;
  const loadDayW=voltage*ampDay*phaseFactor*pf;
  const loadNightW=voltage*ampNight*phaseFactor*pf;
+ const peakLoadW=Math.max(loadDayW,loadNightW);
+ const requiredInverterKw=peakLoadW/1000;
+ const inverterCoverage=Math.min(100,inverterKw/requiredInverterKw*100);
  const dayWh=loadDayW*dayHours;
  const nightWh=loadNightW*nightHours;
  const dailyWh=dayWh+nightWh;
@@ -487,7 +494,7 @@ function calculateSolar(){
  const usableBatteryWh=batteryKwh*1000*depthOfDischarge*0.9;
  const batteryCoverage=nightWh>0?Math.min(100,usableBatteryWh/nightWh*100):100;
  const batteryRuntime=loadNightW>0?usableBatteryWh/loadNightW:0;
- const adequacy=Math.min(panelCoverage,batteryCoverage);
+ const adequacy=Math.min(panelCoverage,batteryCoverage,inverterCoverage);
 
  let rating='تحتاج المنظومة إلى تحسين';
  if(adequacy>=100) rating='التغطية الحسابية مكتملة';
@@ -514,6 +521,10 @@ function calculateSolar(){
   'قدرة حمل الليل: '+fmt(loadNightW)+' W\n'+
   'استهلاك الليل: '+fmt(nightWh/1000)+' kWh\n'+
   'إجمالي الاستهلاك اليومي: '+fmt(dailyWh/1000)+' kWh\n\n'+
+  'أكبر حمل متزامن محسوب: '+fmt(peakLoadW)+' W\n'+
+  'قدرة العاكس المدخلة: '+fmt(inverterKw)+' kW\n'+
+  'قدرة العاكس المطلوبة للحمل المستمر: '+fmt(requiredInverterKw)+' kW\n'+
+  'تغطية العاكس التقديرية: '+fmt(inverterCoverage)+'%\n\n'+
   'قدرة الألواح المطلوبة: '+fmt(requiredPanelW)+' W\n'+
   'عدد الألواح المطلوب: '+requiredPanelCount+' لوح\n'+
   'عدد الألواح المدخل: '+panelCount+' لوح\n'+
@@ -524,6 +535,7 @@ function calculateSolar(){
   'سعة البطارية المدخلة: '+fmt(batteryKwh)+' kWh\n'+
   'تغطية البطارية التقديرية: '+fmt(batteryCoverage)+'%\n'+
   'مدة تشغيل البطارية التقديرية ليلاً: '+fmt(batteryRuntime)+' ساعة\n\n'+
+  'ملاحظة العاكس: الحساب للحمل المستمر فقط، ولا يشمل تيارات بدء تشغيل الأجهزة أو هامش التصميم. يجب مطابقة فاز وجهد العاكس مع النظام.\n\n'+
   'مؤشر كفاية المنظومة: '+fmt(adequacy)+'%\n'+
   'التقييم: '+rating+'\n\n'+
   'العمر الافتراضي الإرشادي:\n'+
@@ -546,6 +558,7 @@ $('solarReset').onclick=()=>{
  $('solarH').value='4';
  $('solarPanelW').value='730';
  $('solarPanelCount').value='3';
+ $('solarInverterKw').value='3';
  $('solarBatteryKwh').value='16.07';
  $('solarBatteryType').value='lead';
  $('solarSun').value='5';
