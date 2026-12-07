@@ -173,30 +173,46 @@ body.dark .solar-card h3{color:#e6f2ff}
  <div class="card solar-card">
   <h2 data-i="solarTitle">حاسبة وتصميم منظومة الطاقة الشمسية</h2>
 
-  <h3>بيانات الأحمال</h3>
+  <h3>بيانات الأحمال النهارية</h3>
+  <label>أمبير النهار</label>
+  <input id="solarAmpDay" type="number" min="0" step="any" value="0">
 
-  <label>نوع الكهرباء</label>
+  <label>ساعات تشغيل النهار</label>
+  <input id="solarDayHours" type="number" min="0" step="any" value="0">
+
+  <h3>بيانات الأحمال الليلية</h3>
+  <label>أمبير الليل</label>
+  <input id="solarAmpNight" type="number" min="0" step="any" value="10">
+
+  <label>ساعات تشغيل الليل</label>
+  <input id="solarH" type="number" min="0" step="any" value="4">
+
+  <h3>نوع الكهرباء</h3>
+  <label>نظام الفازات</label>
   <select id="solarType">
    <option value="single">فاز واحد — 220 فولت</option>
    <option value="three">ثلاثة فاز — 380 فولت</option>
   </select>
 
-  <label>الأمبير المطلوب</label>
-  <input id="solarAmp" type="number" min="0.1" step="any" value="10">
-
-  <label>ساعات تشغيل الأحمال الليلية</label>
-  <input id="solarH" type="number" min="0.1" step="any" value="4">
-
   <h3>مواصفات المعدات</h3>
-
   <label>قدرة اللوح الشمسي (واط)</label>
   <input id="solarPanelW" type="number" min="1" step="any" value="730">
+
+  <label>عدد الألواح المدخل يدوياً</label>
+  <input id="solarPanelCount" type="number" min="1" step="1" value="3">
 
   <label>سعة البطارية (kWh)</label>
   <input id="solarBatteryKwh" type="number" min="0.1" step="any" value="16.07">
 
-  <h3>إعدادات الحساب</h3>
+  <label>نوع البطارية</label>
+  <select id="solarBatteryType">
+   <option value="lead">رصاص حمضية (Lead Acid)</option>
+   <option value="gel">جل (GEL)</option>
+   <option value="agm">AGM</option>
+   <option value="lifepo4">ليثيوم (LiFePO4)</option>
+  </select>
 
+  <h3>إعدادات الحساب</h3>
   <label>ساعات الشمس الفعالة يومياً</label>
   <input id="solarSun" type="number" min="0.1" step="any" value="5">
 
@@ -215,9 +231,9 @@ body.dark .solar-card h3{color:#e6f2ff}
   <div class="result solar-result" id="solarResult">أدخل البيانات ثم اضغط احسب وصمم المنظومة</div>
 
   <p class="hint">
-   النتائج تقديرية وتعتمد على القيم المدخلة وافتراض معامل القدرة وكفاءة النظام.
-   لا تشمل تيارات بدء تشغيل الأجهزة أو اختلاف الطقس ودرجات الحرارة.
-   يجب مراجعة التصميم والتوصيلات والحمايات بواسطة مختص قبل التنفيذ الفعلي.
+   النتائج تقديرية وليست ضماناً لنجاح المنظومة أو عمراً مؤكداً للمعدات.
+   لا تشمل تيارات بدء تشغيل الأجهزة أو تغير الطقس والحرارة أو تدهور البطاريات.
+   يجب مراجعة التصميم والتوصيلات والحمايات بواسطة مختص قبل التنفيذ.
   </p>
  </div>
 </section>
@@ -422,10 +438,14 @@ renderHistory();renderFormulas();
 
 function calculateSolar(){
  const type=$('solarType').value;
- const amp=Number($('solarAmp').value);
- const hours=Number($('solarH').value);
+ const ampDay=Number($('solarAmpDay').value);
+ const dayHours=Number($('solarDayHours').value);
+ const ampNight=Number($('solarAmpNight').value);
+ const nightHours=Number($('solarH').value);
  const panelW=Number($('solarPanelW').value);
+ const panelCount=Number($('solarPanelCount').value);
  const batteryKwh=Number($('solarBatteryKwh').value);
+ const batteryType=$('solarBatteryType').value;
  const sun=Number($('solarSun').value);
  const dod=Number($('solarDod').value);
  const efficiency=Number($('solarEfficiency').value);
@@ -433,39 +453,84 @@ function calculateSolar(){
  const voltage=type==='three'?380:220;
  const out=$('solarResult');
 
- const values=[amp,hours,panelW,batteryKwh,sun,dod,efficiency,pf];
+ const values=[ampDay,dayHours,ampNight,nightHours,panelW,panelCount,
+ batteryKwh,sun,dod,efficiency,pf];
+
  if(!values.every(Number.isFinite) ||
-    amp<=0 || hours<=0 || panelW<=0 || batteryKwh<=0 ||
-    sun<=0 || dod<=0 || dod>100 ||
+    ampDay<0 || dayHours<0 || ampNight<0 || nightHours<0 ||
+    (ampDay===0 && ampNight===0) ||
+    (ampDay>0 && dayHours<=0) ||
+    (ampNight>0 && nightHours<=0) ||
+    panelW<=0 || panelCount<1 || !Number.isInteger(panelCount) ||
+    batteryKwh<=0 || sun<=0 || dod<=0 || dod>100 ||
     efficiency<=0 || efficiency>100 || pf<=0 || pf>1){
-  out.textContent='تحقق من إدخال جميع القيم بصورة صحيحة.';
+  out.textContent='تحقق من القيم المدخلة. يجب إدخال حمل نهاري أو ليلي موجب وعدد ألواح صحيح.';
   return;
  }
 
  const phaseFactor=type==='three'?Math.sqrt(3):1;
- const loadW=voltage*amp*phaseFactor*pf;
- const dailyWh=loadW*hours;
+ const loadDayW=voltage*ampDay*phaseFactor*pf;
+ const loadNightW=voltage*ampNight*phaseFactor*pf;
+ const dayWh=loadDayW*dayHours;
+ const nightWh=loadNightW*nightHours;
+ const dailyWh=dayWh+nightWh;
+
  const systemEfficiency=efficiency/100;
  const depthOfDischarge=dod/100;
  const requiredPanelW=dailyWh/(sun*systemEfficiency);
- const panelCount=Math.ceil(requiredPanelW/panelW);
+ const requiredPanelCount=Math.ceil(requiredPanelW/panelW);
  const actualPanelW=panelCount*panelW;
- const requiredBatteryKwh=dailyWh/(depthOfDischarge*0.9*1000);
+ const panelDailyWh=actualPanelW*sun*systemEfficiency;
+ const panelCoverage=Math.min(100,panelDailyWh/dailyWh*100);
+
+ const requiredBatteryKwh=nightWh/(depthOfDischarge*0.9*1000);
  const usableBatteryWh=batteryKwh*1000*depthOfDischarge*0.9;
- const batteryRuntime=usableBatteryWh/loadW;
- const batterySufficient=batteryKwh>=requiredBatteryKwh;
+ const batteryCoverage=nightWh>0?Math.min(100,usableBatteryWh/nightWh*100):100;
+ const batteryRuntime=loadNightW>0?usableBatteryWh/loadNightW:0;
+ const adequacy=Math.min(panelCoverage,batteryCoverage);
+
+ let rating='تحتاج المنظومة إلى تحسين';
+ if(adequacy>=100) rating='التغطية الحسابية مكتملة';
+ else if(adequacy>=80) rating='تغطية جيدة جزئياً';
+ else if(adequacy>=50) rating='تغطية محدودة';
+
+ const batteryLife={
+  lead:'3–5 سنوات',
+  gel:'5–8 سنوات',
+  agm:'3–5 سنوات',
+  lifepo4:'8–15 سنة'
+ };
+ const batteryNames={
+  lead:'رصاص حمضية',
+  gel:'جل GEL',
+  agm:'AGM',
+  lifepo4:'ليثيوم LiFePO4'
+ };
 
  const msg=
   'نوع الكهرباء: '+(type==='three'?'ثلاثة فاز — 380 V':'فاز واحد — 220 V')+'\n'+
-  'القدرة التقديرية للحمل: '+fmt(loadW)+' W\n'+
-  'الاستهلاك خلال ساعات التشغيل: '+fmt(dailyWh/1000)+' kWh\n'+
+  'قدرة حمل النهار: '+fmt(loadDayW)+' W\n'+
+  'استهلاك النهار: '+fmt(dayWh/1000)+' kWh\n'+
+  'قدرة حمل الليل: '+fmt(loadNightW)+' W\n'+
+  'استهلاك الليل: '+fmt(nightWh/1000)+' kWh\n'+
+  'إجمالي الاستهلاك اليومي: '+fmt(dailyWh/1000)+' kWh\n\n'+
   'قدرة الألواح المطلوبة: '+fmt(requiredPanelW)+' W\n'+
-  'عدد الألواح المقترح: '+panelCount+' لوح × '+fmt(panelW)+' W\n'+
-  'إجمالي قدرة الألواح: '+fmt(actualPanelW)+' W\n'+
-  'سعة البطارية المطلوبة: '+fmt(requiredBatteryKwh)+' kWh\n'+
+  'عدد الألواح المطلوب: '+requiredPanelCount+' لوح\n'+
+  'عدد الألواح المدخل: '+panelCount+' لوح\n'+
+  'إجمالي قدرة الألواح المدخلة: '+fmt(actualPanelW)+' W\n'+
+  'تغطية الألواح التقديرية: '+fmt(panelCoverage)+'%\n\n'+
+  'نوع البطارية: '+batteryNames[batteryType]+'\n'+
+  'سعة البطارية المطلوبة لأحمال الليل: '+fmt(requiredBatteryKwh)+' kWh\n'+
   'سعة البطارية المدخلة: '+fmt(batteryKwh)+' kWh\n'+
-  'تقييم البطارية: '+(batterySufficient?'السعة المدخلة كافية حسابياً':'السعة المدخلة أقل من المطلوب')+'\n'+
-  'مدة التشغيل التقديرية للبطارية: '+fmt(batteryRuntime)+' ساعة';
+  'تغطية البطارية التقديرية: '+fmt(batteryCoverage)+'%\n'+
+  'مدة تشغيل البطارية التقديرية ليلاً: '+fmt(batteryRuntime)+' ساعة\n\n'+
+  'مؤشر كفاية المنظومة: '+fmt(adequacy)+'%\n'+
+  'التقييم: '+rating+'\n\n'+
+  'العمر الافتراضي الإرشادي:\n'+
+  'الألواح الشمسية: 25–30 سنة تقريباً\n'+
+  'البطارية المختارة: '+batteryLife[batteryType]+'\n'+
+  'العاكس: 8–12 سنة تقريباً\n'+
+  'هذه نطاقات عامة وليست ضماناً؛ تختلف حسب الشركة والاستخدام والحرارة والصيانة.';
 
  out.textContent=msg;
  saveRecord('solar',msg);
@@ -475,10 +540,14 @@ $('solarCalc').onclick=calculateSolar;
 
 $('solarReset').onclick=()=>{
  $('solarType').value='single';
- $('solarAmp').value='10';
+ $('solarAmpDay').value='0';
+ $('solarDayHours').value='0';
+ $('solarAmpNight').value='10';
  $('solarH').value='4';
  $('solarPanelW').value='730';
+ $('solarPanelCount').value='3';
  $('solarBatteryKwh').value='16.07';
+ $('solarBatteryType').value='lead';
  $('solarSun').value='5';
  $('solarDod').value='80';
  $('solarEfficiency').value='80';
