@@ -56,6 +56,13 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
 .calc-keys button.fn{background:#fff3d8;color:#82580d;font-size:14px}
 .calc-keys button.action{background:#10233f;color:#fff}
 
+
+.solar-card h2{color:#176b87;font-size:22px;margin-bottom:22px}
+.solar-card h3{color:#176b87;font-size:19px;margin:25px 0 12px}
+.solar-card label{font-size:15px;color:var(--navy);font-weight:bold;margin-top:18px}
+.solar-card input,.solar-card select{padding:15px;font-size:17px;border:1px solid #b8d9e1;border-radius:15px;background:var(--card)}
+.solar-card .btn{padding:17px;font-size:17px;border-radius:15px}
+.solar-result{white-space:pre-line;line-height:1.9;font-size:16px}
 </style>
 </head>
 <body>
@@ -159,28 +166,55 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
 </section>
 
 <section id="solar" class="hidden">
- <div class="card">
-  <h2 data-i="solarTitle">حاسبة الطاقة الشمسية</h2>
-  <p class="hint">تقدير تعليمي للاستهلاك اليومي وقدرة الألواح والبطارية.</p>
-  <label>قدرة الجهاز (واط)</label>
-  <input id="solarW" type="number" min="0" step="any" value="100">
-  <label>عدد الأجهزة</label>
-  <input id="solarN" type="number" min="1" step="1" value="2">
-  <label>ساعات التشغيل يومياً</label>
-  <input id="solarH" type="number" min="0" step="any" value="5">
+ <div class="card solar-card">
+  <h2 data-i="solarTitle">حاسبة وتصميم منظومة الطاقة الشمسية</h2>
+
+  <h3>بيانات الأحمال</h3>
+
+  <label>نوع الكهرباء</label>
+  <select id="solarType">
+   <option value="single">فاز واحد — 220 فولت</option>
+   <option value="three">ثلاثة فاز — 380 فولت</option>
+  </select>
+
+  <label>الأمبير المطلوب</label>
+  <input id="solarAmp" type="number" min="0.1" step="any" value="10">
+
+  <label>ساعات تشغيل الأحمال الليلية</label>
+  <input id="solarH" type="number" min="0.1" step="any" value="4">
+
+  <h3>مواصفات المعدات</h3>
+
+  <label>قدرة اللوح الشمسي (واط)</label>
+  <input id="solarPanelW" type="number" min="1" step="any" value="730">
+
+  <label>سعة البطارية (kWh)</label>
+  <input id="solarBatteryKwh" type="number" min="0.1" step="any" value="16.07">
+
+  <h3>إعدادات الحساب</h3>
+
   <label>ساعات الشمس الفعالة يومياً</label>
   <input id="solarSun" type="number" min="0.1" step="any" value="5">
-  <label>جهد البطارية (فولت)</label>
-  <select id="solarV">
-   <option value="12">12 V</option>
-   <option value="24" selected>24 V</option>
-   <option value="48">48 V</option>
-  </select>
-  <label>نسبة التفريغ المستخدمة (٪)</label>
-  <input id="solarDod" type="number" min="1" max="100" value="50">
-  <button class="btn" id="solarCalc">احسب</button>
-  <div class="result" id="solarResult">أدخل القيم ثم اضغط احسب</div>
-  <p class="hint">التقديرات مبسطة ولا تشمل اختلاف الطقس والحرارة والخسائر الفعلية أو تيارات بدء تشغيل الأجهزة. لا تستخدمها وحدها لتصميم أو توصيل منظومة حقيقية.</p>
+
+  <label>نسبة التفريغ المسموح للبطارية (%)</label>
+  <input id="solarDod" type="number" min="1" max="100" step="any" value="80">
+
+  <label>كفاءة النظام (%)</label>
+  <input id="solarEfficiency" type="number" min="1" max="100" step="any" value="80">
+
+  <label>معامل القدرة الافتراضي</label>
+  <input id="solarPf" type="number" min="0.1" max="1" step="0.01" value="0.9">
+
+  <button class="btn" id="solarCalc">احسب وصمم المنظومة</button>
+  <button class="btn secondary" id="solarReset">إعادة</button>
+
+  <div class="result solar-result" id="solarResult">أدخل البيانات ثم اضغط احسب وصمم المنظومة</div>
+
+  <p class="hint">
+   النتائج تقديرية وتعتمد على القيم المدخلة وافتراض معامل القدرة وكفاءة النظام.
+   لا تشمل تيارات بدء تشغيل الأجهزة أو اختلاف الطقس ودرجات الحرارة.
+   يجب مراجعة التصميم والتوصيلات والحمايات بواسطة مختص قبل التنفيذ الفعلي.
+  </p>
  </div>
 </section>
 
@@ -383,36 +417,70 @@ renderHistory();renderFormulas();
 
 
 function calculateSolar(){
- const w=Number($('solarW').value);
- const n=Number($('solarN').value);
- const h=Number($('solarH').value);
+ const type=$('solarType').value;
+ const amp=Number($('solarAmp').value);
+ const hours=Number($('solarH').value);
+ const panelW=Number($('solarPanelW').value);
+ const batteryKwh=Number($('solarBatteryKwh').value);
  const sun=Number($('solarSun').value);
- const voltage=Number($('solarV').value);
  const dod=Number($('solarDod').value);
+ const efficiency=Number($('solarEfficiency').value);
+ const pf=Number($('solarPf').value);
+ const voltage=type==='three'?380:220;
  const out=$('solarResult');
 
- if(![w,n,h,sun,voltage,dod].every(Number.isFinite) ||
-    w<=0 || !Number.isInteger(n) || n<1 ||
-    h<=0 || sun<=0 || dod<=0 || dod>100){
-  out.textContent='تحقق من إدخال قيم صحيحة وموجبة.';
+ const values=[amp,hours,panelW,batteryKwh,sun,dod,efficiency,pf];
+ if(!values.every(Number.isFinite) ||
+    amp<=0 || hours<=0 || panelW<=0 || batteryKwh<=0 ||
+    sun<=0 || dod<=0 || dod>100 ||
+    efficiency<=0 || efficiency>100 || pf<=0 || pf>1){
+  out.textContent='تحقق من إدخال جميع القيم بصورة صحيحة.';
   return;
  }
 
- const dailyWh=w*n*h;
- const peakW=w*n;
- const panelW=dailyWh/(sun*0.8);
- const batteryAh=dailyWh/(voltage*(dod/100));
+ const phaseFactor=type==='three'?Math.sqrt(3):1;
+ const loadW=voltage*amp*phaseFactor*pf;
+ const dailyWh=loadW*hours;
+ const systemEfficiency=efficiency/100;
+ const depthOfDischarge=dod/100;
+ const requiredPanelW=dailyWh/(sun*systemEfficiency);
+ const panelCount=Math.ceil(requiredPanelW/panelW);
+ const actualPanelW=panelCount*panelW;
+ const requiredBatteryKwh=dailyWh/(depthOfDischarge*0.9*1000);
+ const usableBatteryWh=batteryKwh*1000*depthOfDischarge*0.9;
+ const batteryRuntime=usableBatteryWh/loadW;
+ const batterySufficient=batteryKwh>=requiredBatteryKwh;
 
  const msg=
-  'القدرة الإجمالية للأجهزة: '+fmt(peakW)+' W\n'+
-  'الاستهلاك اليومي: '+fmt(dailyWh)+' Wh ('+fmt(dailyWh/1000)+' kWh)\n'+
-  'قدرة الألواح التقديرية: '+fmt(panelW)+' W\n'+
-  'سعة البطارية التقديرية: '+fmt(batteryAh)+' Ah عند '+voltage+' V';
+  'نوع الكهرباء: '+(type==='three'?'ثلاثة فاز — 380 V':'فاز واحد — 220 V')+'\n'+
+  'القدرة التقديرية للحمل: '+fmt(loadW)+' W\n'+
+  'الاستهلاك خلال ساعات التشغيل: '+fmt(dailyWh/1000)+' kWh\n'+
+  'قدرة الألواح المطلوبة: '+fmt(requiredPanelW)+' W\n'+
+  'عدد الألواح المقترح: '+panelCount+' لوح × '+fmt(panelW)+' W\n'+
+  'إجمالي قدرة الألواح: '+fmt(actualPanelW)+' W\n'+
+  'سعة البطارية المطلوبة: '+fmt(requiredBatteryKwh)+' kWh\n'+
+  'سعة البطارية المدخلة: '+fmt(batteryKwh)+' kWh\n'+
+  'تقييم البطارية: '+(batterySufficient?'السعة المدخلة كافية حسابياً':'السعة المدخلة أقل من المطلوب')+'\n'+
+  'مدة التشغيل التقديرية للبطارية: '+fmt(batteryRuntime)+' ساعة';
 
  out.textContent=msg;
  saveRecord('solar',msg);
 }
+
 $('solarCalc').onclick=calculateSolar;
+
+$('solarReset').onclick=()=>{
+ $('solarType').value='single';
+ $('solarAmp').value='10';
+ $('solarH').value='4';
+ $('solarPanelW').value='730';
+ $('solarBatteryKwh').value='16.07';
+ $('solarSun').value='5';
+ $('solarDod').value='80';
+ $('solarEfficiency').value='80';
+ $('solarPf').value='0.9';
+ $('solarResult').textContent='أدخل البيانات ثم اضغط احسب وصمم المنظومة';
+};
 
 
 const physicsConfig = {
