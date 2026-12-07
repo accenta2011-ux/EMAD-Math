@@ -14,9 +14,14 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.print.PrintJob;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private WebView printWebView;
+    private PrintJob activePrintJob;
     private LocationManager locationManager;
     private LocationListener locationListener;
     private static final int GPS_PERMISSION = 100;
@@ -84,9 +89,83 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void stopNoise() {
-            stopNoiseMeasurement();
+            runOnUiThread(() -> stopNoiseMeasurement());
         }
+
+    @JavascriptInterface
+    public void exportPdf(String content) {
+        runOnUiThread(() -> {
+            if (activePrintJob != null
+                    && !activePrintJob.isCompleted()
+                    && !activePrintJob.isCancelled()
+                    && !activePrintJob.isFailed()) {
+                return;
+            }
+
+            if (printWebView != null) {
+                printWebView.stopLoading();
+                printWebView.destroy();
+                printWebView = null;
+            }
+
+            activePrintJob = null;
+            printWebView = new WebView(MainActivity.this);
+
+            String safeText = android.text.Html.escapeHtml(
+                content == null ? "" : content
+            );
+
+            String html =
+                "<html dir='rtl' lang='ar'><head><meta charset='UTF-8'>" +
+                "<style>body{font-family:sans-serif;padding:24px;" +
+                "direction:rtl;text-align:right;font-size:16px;}" +
+                "pre{white-space:pre-wrap;word-wrap:break-word;" +
+                "font-family:sans-serif;}</style></head>" +
+                "<body><h2>EMAD Math - سجل العمليات</h2><pre>" +
+                safeText + "</pre></body></html>";
+
+            printWebView.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    if (view != printWebView || isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    try {
+                        PrintManager manager = (PrintManager)
+                            getSystemService(PRINT_SERVICE);
+
+                        activePrintJob = manager.print(
+                            "EMAD_Math_History",
+                            view.createPrintDocumentAdapter(
+                                "EMAD Math History"
+                            ),
+                            new PrintAttributes.Builder()
+                                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                .setResolution(new PrintAttributes.Resolution(
+                                    "pdf", "PDF", 300, 300
+                                ))
+                                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                .build()
+                        );
+                    } catch (Exception e) {
+                        if (printWebView != null) {
+                            printWebView.destroy();
+                            printWebView = null;
+                        }
+                        activePrintJob = null;
+                    }
+                }
+            });
+
+            printWebView.loadDataWithBaseURL(
+                null, html, "text/html", "UTF-8", null
+            );
+        });
     }
+
+    }
+
 
     private void startGpsUpdates() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -163,6 +242,10 @@ public class MainActivity extends Activity {
             return;
         }
 
+        if (noiseThread != null && noiseThread.isAlive()) {
+            return;
+        }
+
         stopNoiseMeasurement();
 
         int sampleRate = 44100;
@@ -177,8 +260,10 @@ public class MainActivity extends Activity {
             return;
         }
 
+        AudioRecord recorder = null;
+
         try {
-            audioRecord = new AudioRecord(
+            recorder = new AudioRecord(
                 MediaRecorder.AudioSource.MIC,
                 sampleRate,
                 AudioFormat.CHANNEL_IN_MONO,
@@ -186,30 +271,48 @@ public class MainActivity extends Activity {
                 Math.max(bufferSize, 4096)
             );
 
-            if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
-                audioRecord.release();
-                audioRecord = null;
+            if (recorder.getState() != AudioRecord.STATE_INITIALIZED) {
+                recorder.release();
                 sendNoiseError("الميكروفون غير متاح");
                 return;
             }
 
-            audioRecord.startRecording();
+            recorder.startRecording();
+
+            if (recorder.getRecordingState()
+                    != AudioRecord.RECORDSTATE_RECORDING) {
+                recorder.release();
+                sendNoiseError("تعذر بدء تسجيل الصوت");
+                return;
+            }
+
+            final AudioRecord activeRecorder = recorder;
+            audioRecord = activeRecorder;
             noiseRunning = true;
 
             web.evaluateJavascript(
                 "window.onNoiseStarted && window.onNoiseStarted();", null
             );
 
-            noiseThread = new Thread(() -> {
+            Thread worker = new Thread(() -> {
                 short[] buffer = new short[2048];
                 long lastUpdate = 0;
 
-                while (noiseRunning && audioRecord != null) {
-                    int count = audioRecord.read(buffer, 0, buffer.length);
+                try {
+                    while (noiseRunning && audioRecord == activeRecorder) {
+                        int count = activeRecorder.read(
+                            buffer, 0, buffer.length
+                        );
 
-                    if (count > 0) {
+                        if (count <= 0) {
+                            if (!noiseRunning
+                                    || audioRecord != activeRecorder) {
+                                break;
+                            }
+                            continue;
+                        }
+
                         double sum = 0;
-
                         for (int i = 0; i < count; i++) {
                             double value = buffer[i];
                             sum += value * value;
@@ -223,42 +326,100 @@ public class MainActivity extends Activity {
                         db = Math.max(0, Math.min(120, db));
 
                         long now = System.currentTimeMillis();
-                        if (now - lastUpdate >= 400) {
+
+                        if (now - lastUpdate >= 400 && web != null) {
                             final double level = db;
-                            web.post(() -> web.evaluateJavascript(
-                                "window.onNoiseUpdate && window.onNoiseUpdate("
-                                + level + ");", null
-                            ));
+                            web.post(() -> {
+                                if (web != null && noiseRunning
+                                        && audioRecord == activeRecorder) {
+                                    web.evaluateJavascript(
+                                        "window.onNoiseUpdate && window.onNoiseUpdate("
+                                        + level + ");", null
+                                    );
+                                }
+                            });
                             lastUpdate = now;
+                        }
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    try {
+                        activeRecorder.release();
+                    } catch (Exception ignored) {}
+
+                    synchronized (MainActivity.this) {
+                        if (audioRecord == activeRecorder) {
+                            audioRecord = null;
+                            noiseRunning = false;
+                        }
+
+                        if (noiseThread == Thread.currentThread()) {
+                            noiseThread = null;
                         }
                     }
                 }
             });
 
-            noiseThread.start();
+            noiseThread = worker;
+            worker.start();
 
         } catch (Exception e) {
-            stopNoiseMeasurement();
+            noiseRunning = false;
+            audioRecord = null;
+
+            if (recorder != null) {
+                try {
+                    if (recorder.getRecordingState()
+                            == AudioRecord.RECORDSTATE_RECORDING) {
+                        recorder.stop();
+                    }
+                } catch (Exception ignored) {}
+
+                try {
+                    recorder.release();
+                } catch (Exception ignored) {}
+            }
+
             sendNoiseError("تعذر تشغيل مقياس الصوت");
         }
     }
 
-    private synchronized void stopNoiseMeasurement() {
-        noiseRunning = false;
+    private void stopNoiseMeasurement() {
+        AudioRecord recorder;
+        Thread thread;
 
-        if (audioRecord != null) {
+        synchronized (this) {
+            noiseRunning = false;
+            recorder = audioRecord;
+            thread = noiseThread;
+        }
+
+        if (recorder != null) {
             try {
-                if (audioRecord.getRecordingState()
+                if (recorder.getRecordingState()
                         == AudioRecord.RECORDSTATE_RECORDING) {
-                    audioRecord.stop();
+                    recorder.stop();
                 }
             } catch (Exception ignored) {}
+        }
 
+        if (thread != null && thread != Thread.currentThread()) {
             try {
-                audioRecord.release();
-            } catch (Exception ignored) {}
+                thread.join(1500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
 
-            audioRecord = null;
+        synchronized (this) {
+            if (thread == null || !thread.isAlive()) {
+                if (audioRecord == recorder) {
+                    audioRecord = null;
+                }
+                if (noiseThread == thread) {
+                    noiseThread = null;
+                }
+            }
         }
 
         if (web != null) {
@@ -319,5 +480,25 @@ public class MainActivity extends Activity {
         } else {
             super.onBackPressed();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopGpsUpdates();
+        stopNoiseMeasurement();
+
+        if (printWebView != null) {
+            printWebView.stopLoading();
+            printWebView.destroy();
+            printWebView = null;
+        }
+
+        if (web != null) {
+            web.stopLoading();
+            web.destroy();
+            web = null;
+        }
+
+        super.onDestroy();
     }
 }

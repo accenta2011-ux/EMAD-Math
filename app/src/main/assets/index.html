@@ -7,6 +7,7 @@
 <title>EMAD Math 2.0</title>
 <style>
 :root{--bg:#f3f6fb;--navy:#10233f;--blue:#1769aa;--gold:#e0ad42;--card:#fff;--muted:#65758b;--line:#dce5ef}
+body.dark{--bg:#101827;--card:#1b293b;--muted:#a9b8ca;--line:#34465c;color:#e6edf5}body.dark h2,body.dark h3{color:#dce8f7}body.dark input,body.dark select{background:#243449;color:#edf4fc;border-color:#40536b}body.dark .tab{background:#26384e;color:#dce8f7}body.dark .tab.active{background:#1769aa;color:#fff}body.dark .btn.secondary{background:#34465c;color:#edf4fc}body.dark .formula,body.dark .history-item{background:#1b293b;border-color:#34465c}body.dark .history-item button,body.dark .calc-keys button{background:#34465c;color:#edf4fc}body.dark .calc-keys button.op{background:#254765;color:#dcecff}body.dark .calc-keys button.fn{background:#594725;color:#ffe2a0}body.dark .result{background:#203b55;color:#c8e5ff}body.dark .pill{background:#594725;color:#ffe2a0}body.dark .speed-card,body.dark .noise-card{background:linear-gradient(160deg,#0b1422,#142d49)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#17263b}
 .hero{background:linear-gradient(135deg,#0b1930,#1769aa);color:#fff;padding:22px 17px 20px;border-radius:0 0 25px 25px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:30px;font-weight:900;letter-spacing:2px;color:#fff}.brand span{color:var(--gold)}
@@ -59,7 +60,7 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
 </head>
 <body>
 <header class="hero">
- <div class="top"><div class="brand">EMAD<span>.</span></div><button class="lang" id="langBtn">English</button></div>
+ <div class="top"><div class="brand">EMAD<span>.</span></div><div style="display:flex;gap:7px"><button class="lang" id="themeBtn" type="button">الوضع الليلي</button><button class="lang" id="langBtn">English</button></div></div>
  <h1 data-i="subtitle">موسوعة التحويلات والمعادلات</h1>
  <p data-i="tagline">أدوات علمية وهندسية تعمل دون اتصال بالإنترنت</p>
 </header>
@@ -67,7 +68,11 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
 <nav class="tabs">
  <button class="tab active" data-page="convert" data-i="tabConvert">التحويلات</button>
  <button class="tab" data-page="calc" data-i="tabCalc">الحاسبة</button>
+ <button class="tab" data-page="electric" data-i="tabElectric">الكهرباء</button>
+ <button class="tab" data-page="solar" data-i="tabSolar">الطاقة الشمسية</button>
  <button class="tab" data-page="geometry" data-i="tabGeometry">الهندسة</button>
+ <button class="tab" data-page="physics" data-i="tabPhysics">الفيزياء</button>
+ <button class="tab" data-page="graph" data-i="tabGraph">رسم المنحنيات</button>
  <button class="tab" data-page="formula" data-i="tabFormula">القوانين</button>
  <button class="tab" data-page="history" data-i="tabHistory">السجل</button>
  <button class="tab" data-page="speedometer" data-i="tabGPS">عداد السيارة</button>
@@ -129,6 +134,56 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
  </div>
 </section>
 
+<section id="electric" class="hidden">
+ <div class="card">
+  <h2 data-i="electricTitle">الحاسبة الكهربائية</h2>
+  <p class="hint">حسابات تعليمية باستخدام قانون أوم والقدرة.</p>
+  <label>اختر القيمة المطلوب حسابها</label>
+  <select id="electricTarget">
+   <option value="V">الجهد (V)</option>
+   <option value="I">التيار (A)</option>
+   <option value="R">المقاومة (Ω)</option>
+   <option value="P">القدرة (W)</option>
+  </select>
+  <div class="grid">
+   <div><label>V — Volt</label><input id="electricV" type="number" step="any"></div>
+   <div><label>I — Ampere</label><input id="electricI" type="number" step="any"></div>
+   <div><label>R — Ohm</label><input id="electricR" type="number" step="any"></div>
+   <div><label>P — Watt</label><input id="electricP" type="number" step="any"></div>
+  </div>
+  <button class="btn" id="electricCalc">احسب</button>
+  <div class="result" id="electricResult">—</div>
+  <p class="hint" id="electricSteps"></p>
+  <p class="hint">للتعلم النظري فقط، وليس إرشادات للتعامل مع الكهرباء الحقيقية.</p>
+ </div>
+</section>
+
+<section id="solar" class="hidden">
+ <div class="card">
+  <h2 data-i="solarTitle">حاسبة الطاقة الشمسية</h2>
+  <p class="hint">تقدير تعليمي للاستهلاك اليومي وقدرة الألواح والبطارية.</p>
+  <label>قدرة الجهاز (واط)</label>
+  <input id="solarW" type="number" min="0" step="any" value="100">
+  <label>عدد الأجهزة</label>
+  <input id="solarN" type="number" min="1" step="1" value="2">
+  <label>ساعات التشغيل يومياً</label>
+  <input id="solarH" type="number" min="0" step="any" value="5">
+  <label>ساعات الشمس الفعالة يومياً</label>
+  <input id="solarSun" type="number" min="0.1" step="any" value="5">
+  <label>جهد البطارية (فولت)</label>
+  <select id="solarV">
+   <option value="12">12 V</option>
+   <option value="24" selected>24 V</option>
+   <option value="48">48 V</option>
+  </select>
+  <label>نسبة التفريغ المستخدمة (٪)</label>
+  <input id="solarDod" type="number" min="1" max="100" value="50">
+  <button class="btn" id="solarCalc">احسب</button>
+  <div class="result" id="solarResult">أدخل القيم ثم اضغط احسب</div>
+  <p class="hint">التقديرات مبسطة ولا تشمل اختلاف الطقس والحرارة والخسائر الفعلية أو تيارات بدء تشغيل الأجهزة. لا تستخدمها وحدها لتصميم أو توصيل منظومة حقيقية.</p>
+ </div>
+</section>
+
 <section id="geometry" class="hidden">
  <div class="card">
   <h2 data-i="geometryTitle">حاسبة الهندسة</h2>
@@ -139,6 +194,44 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
   <div id="geometryInputs"></div>
   <button class="btn" id="geoCalc" data-i="calculate">احسب</button>
   <div class="result" id="geoResult">—</div>
+ </div>
+</section>
+
+<section id="physics" class="hidden">
+ <div class="card">
+  <h2 data-i="physicsTitle">حاسبة الفيزياء</h2>
+  <p class="hint" data-i="physicsHint">اختر القانون وأدخل القيم المطلوبة لحساب المجهول.</p>
+  <label for="physicsLaw" data-i="physicsLaw">القانون الفيزيائي</label>
+  <select id="physicsLaw">
+   <option value="speed" data-i="physicsSpeed">السرعة = المسافة ÷ الزمن</option>
+   <option value="distance" data-i="physicsDistance">المسافة = السرعة × الزمن</option>
+   <option value="time" data-i="physicsTime">الزمن = المسافة ÷ السرعة</option>
+   <option value="force" data-i="physicsForce">القوة = الكتلة × التسارع</option>
+   <option value="work" data-i="physicsWork">الشغل = القوة × المسافة</option>
+   <option value="power" data-i="physicsPower">القدرة = الشغل ÷ الزمن</option>
+   <option value="density" data-i="physicsDensity">الكثافة = الكتلة ÷ الحجم</option>
+   <option value="pressure" data-i="physicsPressure">الضغط = القوة ÷ المساحة</option>
+  </select>
+  <div id="physicsInputs"></div>
+  <button class="btn" id="physicsCalc" data-i="physicsCalculate">احسب</button>
+  <div class="result" id="physicsResult">أدخل القيم ثم اضغط احسب</div>
+  <p class="hint">نتائج تعليمية تعتمد على القوانين الأساسية والوحدات القياسية.</p>
+ </div>
+</section>
+
+<section id="graph" class="hidden">
+ <div class="card">
+  <h2 data-i="graphTitle">رسم المنحنيات الرياضية</h2>
+  <p class="hint" data-i="graphHint">أدخل دالة رياضية وحدد مجال محور X لرسم المنحنى.</p>
+  <label for="graphFunction" data-i="graphFunction">الدالة بدلالة x</label>
+  <input id="graphFunction" type="text" value="x*x" dir="ltr" autocomplete="off">
+  <div class="grid">
+   <div><label for="graphMin" data-i="graphMin">بداية X</label><input id="graphMin" type="number" value="-10" step="any"></div>
+   <div><label for="graphMax" data-i="graphMax">نهاية X</label><input id="graphMax" type="number" value="10" step="any"></div>
+  </div>
+  <button class="btn" id="drawGraph" data-i="drawGraph">ارسم المنحنى</button>
+  <p class="hint" id="graphError" role="status"></p>
+  <canvas id="graphCanvas" height="320" style="display:block;width:100%;max-width:700px;height:320px;border:1px solid var(--line);border-radius:12px;background:var(--card)" aria-label="رسم المنحنى"></canvas>
  </div>
 </section>
 
@@ -204,19 +297,24 @@ button{cursor:pointer}.history-item{display:flex;justify-content:space-between;a
 </section>
 
 <section id="history" class="hidden">
- <div class="card"><h2 data-i="historyTitle">سجل العمليات</h2><div class="btnrow"><button class="btn secondary" id="clearHistory" data-i="clearHistory">مسح السجل</button><button class="btn gold" id="exportHistory" data-i="export">نسخ السجل</button></div><div id="historyList"></div><p class="hint" data-i="savedLocal">يُحفظ السجل والمفضلة على هذا الجهاز فقط.</p></div>
- <div class="card"><h2 data-i="favorites">المفضلة</h2><div id="favoritesList"></div></div>
+ <div class="card"><h2 data-i="historyTitle">سجل العمليات</h2><div class="btnrow"><button class="btn secondary" id="clearHistory" data-i="clearHistory">مسح السجل</button><button class="btn gold" id="exportHistory" data-i="export">نسخ السجل</button><button class="btn gold" id="exportPdf" data-i="exportPdf">تصدير PDF</button></div><input id="historySearch" type="search" placeholder="ابحث في السجل" data-i-placeholder="historySearch" autocomplete="off"><div id="historyList"></div><p class="hint" data-i="savedLocal">يُحفظ السجل والمفضلة على هذا الجهاز فقط.</p></div>
+ <div class="card"><div class="btnrow"><h2 data-i="favorites">المفضلة</h2><button class="btn secondary" id="clearFavorites" data-i="clearFavorites">مسح المفضلة</button></div><input id="favoriteSearch" type="search" placeholder="ابحث في المفضلة" data-i-placeholder="favoriteSearch" autocomplete="off"><div id="favoritesList"></div></div>
 </section>
 <div class="footer">EMAD Math 2.0 • Offline tools</div>
 </main>
 <script>
 const translations={
-ar:{subtitle:'موسوعة التحويلات والمعادلات',tagline:'أدوات علمية وهندسية تعمل دون اتصال بالإنترنت',tabConvert:'التحويلات',tabCalc:'الحاسبة',tabGeometry:'الهندسة',tabFormula:'القوانين',tabHistory:'السجل',tabGPS:'عداد السيارة',tabNoise:'مقياس الضوضاء',noiseTitle:'مقياس شدة الضوضاء',noiseHint:'قراءة تقريبية لمستوى الصوت المحيط باستخدام ميكروفون الهاتف.',noiseLevel:'مستوى الصوت',noiseStart:'تشغيل القياس',noiseStop:'إيقاف',noiseStatusLabel:'الحالة:',noiseWarning:'القراءة تقريبية وتتأثر بنوع الهاتف والميكروفون، وليست قياساً احترافياً أو معايراً. لا يتم تسجيل الصوت أو حفظه.',gpsTitle:'عداد سرعة السيارة GPS',gpsHint:'يعرض السرعة المقدرة من استقبال GPS. استخدمه كأداة معلوماتية فقط.',vehicleSpeed:'سرعة المركبة',gpsStart:'تشغيل GPS',gpsStop:'إيقاف',gpsStatusLabel:'حالة GPS',gpsAccuracyLabel:'دقة الموقع',gpsSafety:'قد تتأثر القراءة بالمباني والأنفاق وضعف الإشارة. لا تعتمد عليه بديلاً عن عداد السيارة، ولا تتفاعل مع الهاتف أثناء القيادة.',converterTitle:'محول الوحدات العالمي',measureType:'نوع القياس',fromUnit:'من وحدة',toUnit:'إلى وحدة',value:'القيمة',offline:'تتم الحسابات على جهازك ولا تحتاج إلى إنترنت.',scientificCalc:'الحاسبة العلمية',expression:'العملية الحسابية',calculate:'احسب',clear:'مسح',geometryTitle:'حاسبة الهندسة',shape:'الشكل الهندسي',square:'مربع',rectangle:'مستطيل',triangle:'مثلث (قاعدة وارتفاع)',circle:'دائرة',cube:'مكعب',cylinder:'أسطوانة',lawsTitle:'القوانين والمعادلات',field:'المجال',historyTitle:'سجل العمليات',clearHistory:'مسح السجل',export:'نسخ السجل',savedLocal:'يُحفظ السجل والمفضلة على هذا الجهاز فقط.',favorites:'المفضلة',length:'الطول / Length',mass:'الكتلة / Mass',area:'المساحة / Area',volume:'الحجم / Volume',speed:'السرعة / Speed',time:'الزمن / Time',pressure:'الضغط / Pressure',energy:'الطاقة / Energy',power:'القدرة / Power',data:'البيانات / Data',temperature:'الحرارة / Temperature',angle:'الزاوية / Angle',frequency:'التردد / Frequency',force:'القوة / Force',torque:'عزم الدوران / Torque',voltage:'الجهد الكهربائي / Voltage',current:'التيار الكهربائي / Current',resistance:'المقاومة / Resistance',radius:'نصف القطر',side:'طول الضلع',width:'العرض',height:'الارتفاع',base:'القاعدة',lengthField:'الطول',result:'النتيجة',noHistory:'لا توجد عمليات محفوظة بعد.',remove:'حذف',favorite:'حفظ في المفضلة',conversion:'تحويل',calcRecord:'حساب',geoRecord:'هندسة'},
-en:{subtitle:'Conversions & Equations Encyclopedia',tagline:'Scientific and engineering tools that work offline',tabConvert:'Converter',tabCalc:'Calculator',tabGeometry:'Geometry',tabFormula:'Formulas',tabHistory:'History',tabGPS:'Car Speed',tabNoise:'Noise Meter',noiseTitle:'Noise Level Meter',noiseHint:'Approximate ambient sound reading using the phone microphone.',noiseLevel:'Sound level',noiseStart:'Start measuring',noiseStop:'Stop',noiseStatusLabel:'Status:',noiseWarning:'Readings are approximate and depend on the phone and microphone. This is not a calibrated professional meter. Audio is not recorded or saved.',gpsTitle:'GPS Car Speedometer',gpsHint:'Displays estimated speed from GPS. For informational use only.',vehicleSpeed:'Vehicle speed',gpsStart:'Start GPS',gpsStop:'Stop',gpsStatusLabel:'GPS status',gpsAccuracyLabel:'Location accuracy',gpsSafety:'Buildings, tunnels and weak signals may affect readings. Do not use as a replacement for the vehicle speedometer or interact with the phone while driving.',converterTitle:'Universal Unit Converter',measureType:'Measurement type',fromUnit:'From unit',toUnit:'To unit',value:'Value',offline:'Calculations run on your device. No internet required.',scientificCalc:'Scientific Calculator',expression:'Expression',calculate:'Calculate',clear:'Clear',geometryTitle:'Geometry Calculator',shape:'Geometric shape',square:'Square',rectangle:'Rectangle',triangle:'Triangle (base & height)',circle:'Circle',cube:'Cube',cylinder:'Cylinder',lawsTitle:'Laws & Equations',field:'Field',historyTitle:'Calculation History',clearHistory:'Clear history',export:'Copy history',savedLocal:'History and favorites are stored only on this device.',favorites:'Favorites',length:'Length',mass:'Mass',area:'Area',volume:'Volume',speed:'Speed',time:'Time',pressure:'Pressure',energy:'Energy',power:'Power',data:'Digital data',temperature:'Temperature',angle:'Angle',frequency:'Frequency',force:'Force',torque:'Torque',voltage:'Voltage',current:'Current',resistance:'Resistance',radius:'Radius',side:'Side length',width:'Width',height:'Height',base:'Base',lengthField:'Length',result:'Result',noHistory:'No saved operations yet.',remove:'Delete',favorite:'Save favorite',conversion:'Conversion',calcRecord:'Calculation',geoRecord:'Geometry'}
+ar:{subtitle:'موسوعة التحويلات والمعادلات',tagline:'أدوات علمية وهندسية تعمل دون اتصال بالإنترنت',tabConvert:'التحويلات',tabCalc:'الحاسبة',tabElectric:'الكهرباء',electricTitle:'الحاسبة الكهربائية',tabSolar:'الطاقة الشمسية',solarTitle:'حاسبة الطاقة الشمسية',tabGeometry:'الهندسة',tabPhysics:'الفيزياء',tabGraph:'رسم المنحنيات',graphTitle:'رسم المنحنيات الرياضية',graphHint:'أدخل دالة رياضية وحدد مجال محور X لرسم المنحنى.',graphFunction:'الدالة بدلالة x',graphMin:'بداية X',graphMax:'نهاية X',drawGraph:'ارسم المنحنى',graphInvalid:'تحقق من الدالة وحدود محور X.',physicsTitle:'حاسبة الفيزياء',physicsSpeed:'السرعة = المسافة ÷ الزمن',physicsDistance:'المسافة = السرعة × الزمن',physicsTime:'الزمن = المسافة ÷ السرعة',physicsForce:'القوة = الكتلة × التسارع',physicsWork:'الشغل = القوة × المسافة',physicsPower:'القدرة = الشغل ÷ الزمن',physicsDensity:'الكثافة = الكتلة ÷ الحجم',physicsPressure:'الضغط = القوة ÷ المساحة',physicsHint:'اختر القانون وأدخل القيم المطلوبة لحساب المجهول.',physicsLaw:'القانون الفيزيائي',physicsCalculate:'احسب',physicsEnter:'أدخل القيم ثم اضغط احسب',physicsInvalid:'أدخل قيمتين صحيحتين غير سالبتين.',physicsNonZero:'القيمة الثانية يجب أن تكون أكبر من صفر.',physicsError:'تعذر الحساب؛ تحقق من القيم.',distanceName:'المسافة',timeName:'الزمن',speedName:'السرعة',massName:'الكتلة',accelerationName:'التسارع',forceName:'القوة',workName:'الشغل',powerName:'القدرة',volumeName:'الحجم',densityName:'الكثافة',areaName:'المساحة',pressureName:'الضغط',tabFormula:'القوانين',tabHistory:'السجل',tabGPS:'عداد السيارة',tabNoise:'مقياس الضوضاء',noiseTitle:'مقياس شدة الضوضاء',noiseHint:'قراءة تقريبية لمستوى الصوت المحيط باستخدام ميكروفون الهاتف.',noiseLevel:'مستوى الصوت',noiseStart:'تشغيل القياس',noiseStop:'إيقاف',noiseStatusLabel:'الحالة:',noiseWarning:'القراءة تقريبية وتتأثر بنوع الهاتف والميكروفون، وليست قياساً احترافياً أو معايراً. لا يتم تسجيل الصوت أو حفظه.',gpsTitle:'عداد سرعة السيارة GPS',gpsHint:'يعرض السرعة المقدرة من استقبال GPS. استخدمه كأداة معلوماتية فقط.',vehicleSpeed:'سرعة المركبة',gpsStart:'تشغيل GPS',gpsStop:'إيقاف',gpsStatusLabel:'حالة GPS',gpsAccuracyLabel:'دقة الموقع',gpsSafety:'قد تتأثر القراءة بالمباني والأنفاق وضعف الإشارة. لا تعتمد عليه بديلاً عن عداد السيارة، ولا تتفاعل مع الهاتف أثناء القيادة.',converterTitle:'محول الوحدات العالمي',measureType:'نوع القياس',fromUnit:'من وحدة',toUnit:'إلى وحدة',value:'القيمة',offline:'تتم الحسابات على جهازك ولا تحتاج إلى إنترنت.',scientificCalc:'الحاسبة العلمية',expression:'العملية الحسابية',calculate:'احسب',clear:'مسح',geometryTitle:'حاسبة الهندسة',shape:'الشكل الهندسي',square:'مربع',rectangle:'مستطيل',triangle:'مثلث (قاعدة وارتفاع)',circle:'دائرة',cube:'مكعب',cylinder:'أسطوانة',lawsTitle:'القوانين والمعادلات',field:'المجال',themeLight:'الوضع النهاري',themeDark:'الوضع الليلي',historyTitle:'سجل العمليات',historySearch:'ابحث في السجل',favoriteSearch:'ابحث في المفضلة',clearHistory:'مسح السجل',confirmClearHistory:'هل أنت متأكد من مسح سجل العمليات بالكامل؟',confirmClearFavorites:'هل أنت متأكد من مسح جميع المفضلة؟',export:'نسخ السجل',exportPdf:'تصدير PDF',savedLocal:'يُحفظ السجل والمفضلة على هذا الجهاز فقط.',favorites:'المفضلة',clearFavorites:'مسح المفضلة',length:'الطول / Length',mass:'الكتلة / Mass',area:'المساحة / Area',volume:'الحجم / Volume',speed:'السرعة / Speed',time:'الزمن / Time',pressure:'الضغط / Pressure',energy:'الطاقة / Energy',power:'القدرة / Power',data:'البيانات / Data',temperature:'الحرارة / Temperature',angle:'الزاوية / Angle',frequency:'التردد / Frequency',force:'القوة / Force',torque:'عزم الدوران / Torque',voltage:'الجهد الكهربائي / Voltage',current:'التيار الكهربائي / Current',resistance:'المقاومة / Resistance',radius:'نصف القطر',side:'طول الضلع',width:'العرض',height:'الارتفاع',base:'القاعدة',lengthField:'الطول',result:'النتيجة',noHistory:'لا توجد عمليات محفوظة بعد.',noSearchResults:'لا توجد نتائج مطابقة.',remove:'حذف',favorite:'حفظ في المفضلة',conversion:'تحويل',calcRecord:'حساب',geoRecord:'هندسة'},
+en:{subtitle:'Conversions & Equations Encyclopedia',tagline:'Scientific and engineering tools that work offline',tabConvert:'Converter',tabCalc:'Calculator',tabElectric:'Electricity',electricTitle:'Electrical Calculator',tabSolar:'Solar Energy',solarTitle:'Solar Calculator',tabGeometry:'Geometry',tabPhysics:'Physics',tabGraph:'Graph',graphTitle:'Function Plotter',graphHint:'Enter a function and set the X-axis range.',graphFunction:'Function of x',graphMin:'X minimum',graphMax:'X maximum',drawGraph:'Draw graph',graphInvalid:'Check the function and X-axis limits.',physicsTitle:'Physics Calculator',physicsSpeed:'Speed = Distance ÷ Time',physicsDistance:'Distance = Speed × Time',physicsTime:'Time = Distance ÷ Speed',physicsForce:'Force = Mass × Acceleration',physicsWork:'Work = Force × Distance',physicsPower:'Power = Work ÷ Time',physicsDensity:'Density = Mass ÷ Volume',physicsPressure:'Pressure = Force ÷ Area',physicsHint:'Choose a formula and enter the values to calculate the unknown.',physicsLaw:'Physics formula',physicsCalculate:'Calculate',physicsEnter:'Enter the values, then tap Calculate',physicsInvalid:'Enter two valid non-negative values.',physicsNonZero:'The second value must be greater than zero.',physicsError:'Calculation failed; check the values.',distanceName:'Distance',timeName:'Time',speedName:'Speed',massName:'Mass',accelerationName:'Acceleration',forceName:'Force',workName:'Work',powerName:'Power',volumeName:'Volume',densityName:'Density',areaName:'Area',pressureName:'Pressure',tabFormula:'Formulas',tabHistory:'History',tabGPS:'Car Speed',tabNoise:'Noise Meter',noiseTitle:'Noise Level Meter',noiseHint:'Approximate ambient sound reading using the phone microphone.',noiseLevel:'Sound level',noiseStart:'Start measuring',noiseStop:'Stop',noiseStatusLabel:'Status:',noiseWarning:'Readings are approximate and depend on the phone and microphone. This is not a calibrated professional meter. Audio is not recorded or saved.',gpsTitle:'GPS Car Speedometer',gpsHint:'Displays estimated speed from GPS. For informational use only.',vehicleSpeed:'Vehicle speed',gpsStart:'Start GPS',gpsStop:'Stop',gpsStatusLabel:'GPS status',gpsAccuracyLabel:'Location accuracy',gpsSafety:'Buildings, tunnels and weak signals may affect readings. Do not use as a replacement for the vehicle speedometer or interact with the phone while driving.',converterTitle:'Universal Unit Converter',measureType:'Measurement type',fromUnit:'From unit',toUnit:'To unit',value:'Value',offline:'Calculations run on your device. No internet required.',scientificCalc:'Scientific Calculator',expression:'Expression',calculate:'Calculate',clear:'Clear',geometryTitle:'Geometry Calculator',shape:'Geometric shape',square:'Square',rectangle:'Rectangle',triangle:'Triangle (base & height)',circle:'Circle',cube:'Cube',cylinder:'Cylinder',lawsTitle:'Laws & Equations',field:'Field',themeLight:'Light mode',themeDark:'Dark mode',historyTitle:'Calculation History',historySearch:'Search history',favoriteSearch:'Search favorites',clearHistory:'Clear history',confirmClearHistory:'Are you sure you want to clear all history?',confirmClearFavorites:'Are you sure you want to clear all favorites?',export:'Copy history',exportPdf:'Export PDF',savedLocal:'History and favorites are stored only on this device.',favorites:'Favorites',clearFavorites:'Clear favorites',length:'Length',mass:'Mass',area:'Area',volume:'Volume',speed:'Speed',time:'Time',pressure:'Pressure',energy:'Energy',power:'Power',data:'Digital data',temperature:'Temperature',angle:'Angle',frequency:'Frequency',force:'Force',torque:'Torque',voltage:'Voltage',current:'Current',resistance:'Resistance',radius:'Radius',side:'Side length',width:'Width',height:'Height',base:'Base',lengthField:'Length',result:'Result',noHistory:'No saved operations yet.',noSearchResults:'No matching results.',remove:'Delete',favorite:'Save favorite',conversion:'Conversion',calcRecord:'Calculation',geoRecord:'Geometry'}
 };
 let lang='ar';const $=id=>document.getElementById(id);
 function tr(k){return translations[lang][k]||k}
-function setLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{let k=e.dataset.i;if(translations[lang][k])e.textContent=tr(k)});$('langBtn').textContent=lang==='ar'?'English':'العربية';fillCategories();renderFormulas();renderGeometryInputs()}
+let darkMode=localStorage.getItem('emadTheme')==='dark';
+function updateThemeButton(){if($('themeBtn'))$('themeBtn').textContent=tr(darkMode?'themeLight':'themeDark')}
+function applyTheme(){document.body.classList.toggle('dark',darkMode);updateThemeButton()}
+applyTheme();
+$('themeBtn').onclick=()=>{darkMode=!darkMode;localStorage.setItem('emadTheme',darkMode?'dark':'light');applyTheme()};
+function setLanguage(){document.querySelectorAll('[data-i-placeholder]').forEach(e=>{e.placeholder=tr(e.dataset.iPlaceholder)});document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>{let k=e.dataset.i;if(translations[lang][k])e.textContent=tr(k)});$('langBtn').textContent=lang==='ar'?'English':'العربية';updateThemeButton();fillCategories();renderFormulas();renderGeometryInputs();renderPhysicsInputs()}
 $('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';setLanguage()};
 const units={
 'length':{'Meter':1,'Kilometer':1000,'Centimeter':.01,'Millimeter':.001,'Micrometer':1e-6,'Mile':1609.344,'Yard':.9144,'Foot':.3048,'Inch':.0254,'Nautical mile':1852},
@@ -245,11 +343,22 @@ function convert(){let c=$('category').value,a=Number($('amount').value),f=$('fr
 $('category').onchange=fillUnits;['amount','from','to'].forEach(x=>$(x).addEventListener('input',convert));fillCategories();
 let history=JSON.parse(localStorage.getItem('emadHistory')||'[]'),favorites=JSON.parse(localStorage.getItem('emadFavorites')||'[]');
 function saveRecord(type,text){history.unshift({type,text,date:new Date().toLocaleString()});history=history.slice(0,60);localStorage.setItem('emadHistory',JSON.stringify(history));renderHistory()}
-function renderHistory(){let el=$('historyList');el.innerHTML=history.length?history.map((x,i)=>`<div class="history-item"><span>${escapeHtml(x.text)}<br><small>${escapeHtml(x.date)}</small></span><button onclick="deleteHistory(${i})">×</button></div>`).join(''):`<p class="hint">${tr('noHistory')}</p>`;$('favoritesList').innerHTML=favorites.length?favorites.map((x,i)=>`<div class="history-item"><span>${escapeHtml(x)}</span><button onclick="deleteFavorite(${i})">×</button></div>`).join(''):`<p class="hint">${tr('noHistory')}</p>`}
+function renderHistory(){let el=$('historyList'),hq=$('historySearch').value.trim().toLocaleLowerCase(),fq=$('favoriteSearch').value.trim().toLocaleLowerCase();let filteredHistory=history.map((x,i)=>({x,i})).filter(({x})=>(String(x.text)+' '+String(x.date)+' '+String(x.type)).toLocaleLowerCase().includes(hq));let filteredFavorites=favorites.map((x,i)=>({x,i})).filter(({x})=>String(x).toLocaleLowerCase().includes(fq));el.innerHTML=filteredHistory.length?filteredHistory.map(({x,i})=>`<div class="history-item"><span>${escapeHtml(x.text)}<br><small>${escapeHtml(x.date)}</small></span><button onclick="deleteHistory(${i})">×</button></div>`).join(''):`<p class="hint">${tr(history.length?'noSearchResults':'noHistory')}</p>`;$('favoritesList').innerHTML=filteredFavorites.length?filteredFavorites.map(({x,i})=>`<div class="history-item"><span>${escapeHtml(x)}</span><button onclick="deleteFavorite(${i})">×</button></div>`).join(''):`<p class="hint">${tr(favorites.length?'noSearchResults':'noHistory')}</p>`}
+$('historySearch').addEventListener('input',renderHistory);$('favoriteSearch').addEventListener('input',renderHistory);
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 window.deleteHistory=i=>{history.splice(i,1);localStorage.setItem('emadHistory',JSON.stringify(history));renderHistory()};window.deleteFavorite=i=>{favorites.splice(i,1);localStorage.setItem('emadFavorites',JSON.stringify(favorites));renderHistory()};
-$('clearHistory').onclick=()=>{history=[];localStorage.setItem('emadHistory','[]');renderHistory()};
+$('clearHistory').onclick=()=>{if(!confirm(tr('confirmClearHistory')))return;history=[];localStorage.setItem('emadHistory','[]');renderHistory()};
+$('clearFavorites').onclick=()=>{if(!confirm(tr('confirmClearFavorites')))return;favorites=[];localStorage.setItem('emadFavorites','[]');renderHistory()};
 $('exportHistory').onclick=()=>{let t=history.map(x=>x.date+' - '+x.text).join('\n');if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('Copied'));else alert(t||tr('noHistory'))};
+$('exportPdf').onclick=()=>{
+ if(!history.length){alert(tr('noHistory'));return}
+ const t=history.map(x=>x.date+' - '+x.text).join('\n');
+ if(window.AndroidGPS && typeof AndroidGPS.exportPdf==='function'){
+  AndroidGPS.exportPdf(t);
+ }else{
+  alert('PDF export is available in the Android app');
+ }
+};
 $('amount').addEventListener('change',()=>{convert();saveRecord('conversion',lastConversion||'')});
 function safeCalc(s){s=s.replace(/π/g,'PI').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**');s=s.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');let names=['sqrt','sin','cos','tan','log','ln','abs','floor','ceil','round','PI'];if(!/^[0-9+\-*/().,%\sA-Za-z_]+$/.test(s))throw Error();let tokens=s.match(/[A-Za-z_]+/g)||[];if(tokens.some(t=>!names.includes(t)))throw Error();s=s.replace(/\bPI\b/g,'Math.PI').replace(/\bsqrt\(/g,'Math.sqrt(').replace(/\bsin\(/g,'Math.sin(Math.PI/180*').replace(/\bcos\(/g,'Math.cos(Math.PI/180*').replace(/\btan\(/g,'Math.tan(Math.PI/180*').replace(/\blog\(/g,'Math.log10(').replace(/\bln\(/g,'Math.log(').replace(/\babs\(/g,'Math.abs(').replace(/\bfloor\(/g,'Math.floor(').replace(/\bceil\(/g,'Math.ceil(').replace(/\bround\(/g,'Math.round(');let v=Function('"use strict";return ('+s+')')();if(!Number.isFinite(v))throw Error();return v;}
 function fractionText(v){if(!Number.isFinite(v)||Math.abs(v)>1000000)return '';for(let d=1;d<=10000;d++){let n=Math.round(v*d);if(Math.abs(v-n/d)<1e-10*Math.max(1,Math.abs(v))){if(d===1)return '';function gcd(a,b){return b?gcd(b,a%b):a;}let g=gcd(Math.abs(n),d);return (n/g)+'/'+(d/g);}}return '';}
@@ -268,8 +377,174 @@ const formulas=[
 function renderFormulas(){let q=$('formulaSearch').value.toLowerCase(),c=$('formulaCat').value;let arr=formulas.filter(x=>(c==='all'||x[0]===c)&&(x[1]+' '+x[2]).toLowerCase().includes(q));$('formulaList').innerHTML=arr.map((x,i)=>`<div class="formula"><b>${x[1]} <span class="pill">${x[0]}</span></b>${x[2]}<button class="btn secondary" onclick="addFavorite('${encodeURIComponent(x[1]+' — '+x[2])}')">${tr('favorite')}</button></div>`).join('')||'<p class="hint">No results.</p>'}
 window.addFavorite=s=>{let v=decodeURIComponent(s);if(!favorites.includes(v))favorites.unshift(v);localStorage.setItem('emadFavorites',JSON.stringify(favorites));renderHistory()};
 $('formulaCat').onchange=renderFormulas;$('formulaSearch').oninput=renderFormulas;
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['convert','calc','geometry','formula','history','speedometer','noise'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page));});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['convert','calc','electric','solar','geometry','physics','graph','formula','history','speedometer','noise'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page));});
 renderHistory();renderFormulas();
+
+
+
+function calculateSolar(){
+ const w=Number($('solarW').value);
+ const n=Number($('solarN').value);
+ const h=Number($('solarH').value);
+ const sun=Number($('solarSun').value);
+ const voltage=Number($('solarV').value);
+ const dod=Number($('solarDod').value);
+ const out=$('solarResult');
+
+ if(![w,n,h,sun,voltage,dod].every(Number.isFinite) ||
+    w<=0 || !Number.isInteger(n) || n<1 ||
+    h<=0 || sun<=0 || dod<=0 || dod>100){
+  out.textContent='تحقق من إدخال قيم صحيحة وموجبة.';
+  return;
+ }
+
+ const dailyWh=w*n*h;
+ const peakW=w*n;
+ const panelW=dailyWh/(sun*0.8);
+ const batteryAh=dailyWh/(voltage*(dod/100));
+
+ const msg=
+  'القدرة الإجمالية للأجهزة: '+fmt(peakW)+' W\n'+
+  'الاستهلاك اليومي: '+fmt(dailyWh)+' Wh ('+fmt(dailyWh/1000)+' kWh)\n'+
+  'قدرة الألواح التقديرية: '+fmt(panelW)+' W\n'+
+  'سعة البطارية التقديرية: '+fmt(batteryAh)+' Ah عند '+voltage+' V';
+
+ out.textContent=msg;
+ saveRecord('solar',msg);
+}
+$('solarCalc').onclick=calculateSolar;
+
+
+const physicsConfig = {
+ speed: ['distance','time','speed','m','s','m/s'],
+ distance: ['speed','time','distance','m/s','s','m'],
+ time: ['distance','speed','time','m','m/s','s'],
+ force: ['mass','acceleration','force','kg','m/s²','N'],
+ work: ['force','distance','work','N','m','J'],
+ power: ['work','time','power','J','s','W'],
+ density: ['mass','volume','density','kg','m³','kg/m³'],
+ pressure: ['force','area','pressure','N','m²','Pa']
+};
+const physicsNames = {
+ distance:'distanceName',time:'timeName',speed:'speedName',
+ mass:'massName',acceleration:'accelerationName',force:'forceName',
+ work:'workName',power:'powerName',volume:'volumeName',
+ density:'densityName',area:'areaName',pressure:'pressureName'
+};
+function renderPhysicsInputs(){
+ const c=physicsConfig[$('physicsLaw').value];
+ if(!c)return;
+ $('physicsInputs').innerHTML=[
+  [c[0],c[3]],[c[1],c[4]]
+ ].map(([key,unit])=>
+  '<label>'+tr(physicsNames[key])+' ('+unit+')</label>'+
+  '<input type="number" id="physics_'+key+'" min="0" step="any" placeholder="'+tr(physicsNames[key])+'">'
+ ).join('');
+ $('physicsResult').textContent=tr('physicsEnter');
+}
+
+
+function calculatePhysics(){
+ const law=$('physicsLaw').value;
+ const c=physicsConfig[law];
+ if(!c)return;
+ const a=Number($('physics_'+c[0]).value);
+ const b=Number($('physics_'+c[1]).value);
+ if($('physics_'+c[0]).value.trim()==='' ||
+    $('physics_'+c[1]).value.trim()==='' ||
+    !Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0){
+  $('physicsResult').textContent=tr('physicsInvalid');
+  return;
+ }
+ if(['speed','time','power','density','pressure'].includes(law) && b===0){
+  $('physicsResult').textContent=tr('physicsNonZero');
+  return;
+ }
+ const formulas={
+  speed:()=>a/b,
+  distance:()=>a*b,
+  time:()=>a/b,
+  force:()=>a*b,
+  work:()=>a*b,
+  power:()=>a/b,
+  density:()=>a/b,
+  pressure:()=>a/b
+ };
+ const result=formulas[law]();
+ if(!Number.isFinite(result)){
+  $('physicsResult').textContent=tr('physicsError');
+  return;
+ }
+ const msg=tr(physicsNames[c[2]])+' = '+fmt(result)+' '+c[5];
+ $('physicsResult').textContent=msg;
+ saveRecord('physics',msg);
+}
+$('physicsLaw').onchange=renderPhysicsInputs;
+$('physicsCalc').onclick=calculatePhysics;
+renderPhysicsInputs();
+
+function calculateElectric(){
+ const target=$('electricTarget').value;
+ const ids={V:'electricV',I:'electricI',R:'electricR',P:'electricP'};
+ const v={};
+ for(const k of ['V','I','R','P']){
+  const raw=$(ids[k]).value.trim();
+  v[k]=raw===''?null:Number(raw);
+  if(v[k]!==null&&!Number.isFinite(v[k])){
+   $('electricResult').textContent='قيمة غير صحيحة';
+   return;
+  }
+ }
+ const known=['V','I','R','P'].filter(k=>k!==target&&v[k]!==null);
+ if(v[target]!==null||known.length!==2){
+  $('electricResult').textContent='اترك المطلوب فارغاً وأدخل قيمتين معلومتين فقط.';
+  $('electricSteps').textContent='';
+  return;
+ }
+ const pair=known.slice().sort().join('');
+ const formulas={
+  V:{
+   IR:['V = I × R',()=>v.I*v.R],
+   PR:['V = √(P × R)',()=>Math.sqrt(v.P*v.R)],
+   IP:['V = P ÷ I',()=>v.P/v.I]
+  },
+  I:{
+   RV:['I = V ÷ R',()=>v.V/v.R],
+   PV:['I = P ÷ V',()=>v.P/v.V],
+   PR:['I = √(P ÷ R)',()=>Math.sqrt(v.P/v.R)]
+  },
+  R:{
+   IV:['R = V ÷ I',()=>v.V/v.I],
+   PV:['R = V² ÷ P',()=>v.V*v.V/v.P],
+   IP:['R = P ÷ I²',()=>v.P/(v.I*v.I)]
+  },
+  P:{
+   IV:['P = V × I',()=>v.V*v.I],
+   RV:['P = V² ÷ R',()=>v.V*v.V/v.R],
+   IR:['P = I² × R',()=>v.I*v.I*v.R]
+  }
+ };
+ const item=formulas[target][pair];
+ if(!item){
+  $('electricResult').textContent='تركيبة القيم غير مدعومة.';
+  return;
+ }
+ const result=item[1]();
+ if(!Number.isFinite(result)){
+  $('electricResult').textContent='تعذر الحساب؛ تحقق من القيم وعدم القسمة على صفر.';
+  return;
+ }
+ const symbols={V:'V',I:'A',R:'Ω',P:'W'};
+ const names={V:'الجهد',I:'التيار',R:'المقاومة',P:'القدرة'};
+ const msg=names[target]+' = '+fmt(result)+' '+symbols[target];
+ $(ids[target]).value=Number(result.toPrecision(10));
+ $('electricResult').textContent=msg;
+ $('electricSteps').textContent='القانون: '+item[0];
+ saveRecord('electric',msg+' | '+item[0]);
+}
+$('electricCalc').onclick=calculateElectric;
+
+
 
 let speedUnit = 'kmh';
 let latestSpeedKmh = 0;
@@ -355,6 +630,225 @@ window.onNoiseStopped = () => {
 window.onNoiseError = message => {
  $('noiseStatus').textContent = message;
 };
+
+
+// Safe mathematical expression parser for graph plotting (no eval).
+function graphParser(source) {
+ const input = source.toLowerCase().replace(/\s+/g, '');
+ const tokens = input.match(
+  /(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-z]+|[()+\-*/^]/g
+ );
+
+ if (!tokens || tokens.join('') !== input) {
+  throw new Error('invalid');
+ }
+
+ let pos = 0;
+ let currentX = 0;
+
+ const peek = () => tokens[pos];
+ const take = () => tokens[pos++];
+
+ function primary() {
+  const t = take();
+
+  if (t === undefined) throw new Error('invalid');
+  if (t === '+') return unary();
+  if (t === '-') return -unary();
+
+  if (t === '(') {
+   const v = expression();
+   if (take() !== ')') throw new Error('invalid');
+   return v;
+  }
+
+  if (/^(?:\d|\.)/.test(t)) return Number(t);
+  if (t === 'x') return currentX;
+  if (t === 'pi') return Math.PI;
+  if (t === 'e') return Math.E;
+
+  const funcs = {
+   sin: Math.sin,
+   cos: Math.cos,
+   tan: Math.tan,
+   sqrt: Math.sqrt,
+   abs: Math.abs,
+   log: Math.log,
+   exp: Math.exp,
+   floor: Math.floor,
+   ceil: Math.ceil
+  };
+
+  if (Object.prototype.hasOwnProperty.call(funcs, t)) {
+   if (take() !== '(') throw new Error('invalid');
+   const v = expression();
+   if (take() !== ')') throw new Error('invalid');
+   return funcs[t](v);
+  }
+
+  throw new Error('invalid');
+ }
+
+ function power() {
+  const v = primary();
+
+  if (peek() === '^') {
+   take();
+   return Math.pow(v, unary());
+  }
+
+  return v;
+ }
+
+ function unary() {
+  return power();
+ }
+
+ function term() {
+  let v = unary();
+
+  while (peek() === '*' || peek() === '/') {
+   const op = take();
+   const r = unary();
+   v = op === '*' ? v * r : v / r;
+  }
+
+  return v;
+ }
+
+ function expression() {
+  let v = term();
+
+  while (peek() === '+' || peek() === '-') {
+   const op = take();
+   const r = term();
+   v = op === '+' ? v + r : v - r;
+  }
+
+  return v;
+ }
+
+ return x => {
+  currentX = x;
+  pos = 0;
+
+  const value = expression();
+
+  if (pos !== tokens.length || !Number.isFinite(value)) {
+   return NaN;
+  }
+
+  return value;
+ };
+}
+
+function plotGraph() {
+ const canvas = $('graphCanvas');
+ const ctx = canvas.getContext('2d');
+ const minX = Number($('graphMin').value);
+ const maxX = Number($('graphMax').value);
+ const error = $('graphError');
+
+ try {
+  if (!Number.isFinite(minX) || !Number.isFinite(maxX) ||
+      minX >= maxX || maxX - minX > 100000) {
+   throw new Error('invalid');
+  }
+
+  const fn = graphParser($('graphFunction').value);
+  const width = Math.max(300, canvas.clientWidth || 600);
+  const height = 320;
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const values = [];
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  for (let i = 0; i <= width; i++) {
+   const x = minX + (maxX - minX) * i / width;
+   const y = fn(x);
+
+   values.push(y);
+
+   if (Number.isFinite(y) && Math.abs(y) < 1e9) {
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+   }
+  }
+
+  if (!Number.isFinite(minY) || !Number.isFinite(maxY)) {
+   throw new Error('invalid');
+  }
+
+  if (maxY - minY < 1e-9) {
+   minY -= 1;
+   maxY += 1;
+  }
+
+  const pad = (maxY - minY) * 0.1;
+  minY -= pad;
+  maxY += pad;
+
+  const mapX = x => (x - minX) / (maxX - minX) * width;
+  const mapY = y => height - (y - minY) / (maxY - minY) * height;
+
+  ctx.strokeStyle =
+   getComputedStyle(document.documentElement)
+    .getPropertyValue('--line').trim() || '#888';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+
+  if (minX <= 0 && maxX >= 0) {
+   const x0 = mapX(0);
+   ctx.moveTo(x0, 0);
+   ctx.lineTo(x0, height);
+  }
+
+  if (minY <= 0 && maxY >= 0) {
+   const y0 = mapY(0);
+   ctx.moveTo(0, y0);
+   ctx.lineTo(width, y0);
+  }
+
+  ctx.stroke();
+
+  ctx.strokeStyle = '#1976d2';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+
+  let drawing = false;
+
+  values.forEach((y, i) => {
+   if (!Number.isFinite(y) || Math.abs(y) >= 1e9) {
+    drawing = false;
+    return;
+   }
+
+   const px = i;
+   const py = mapY(y);
+
+   if (!drawing) {
+    ctx.moveTo(px, py);
+    drawing = true;
+   } else {
+    ctx.lineTo(px, py);
+   }
+  });
+
+  ctx.stroke();
+  error.textContent = '';
+ } catch (_) {
+  error.textContent = tr('graphInvalid');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+ }
+}
+
+$('drawGraph').onclick = plotGraph;
 
 $('calcKeys').onclick=e=>{let b=e.target.closest('button');if(!b)return;let input=$('expression');if(b.dataset.action==='clear'){$('clearCalc').click();return;}if(b.dataset.action==='calculate'){$('calculate').click();return;}if(b.dataset.action==='backspace'){let a=input.selectionStart,z=input.selectionEnd;if(a===z&&a>0)a--;input.setRangeText('',a,z,'end');input.focus();return;}let v=b.dataset.key;if(v){let a=input.selectionStart,z=input.selectionEnd;input.setRangeText(v,a,z,'end');input.focus();}};
 </script>
