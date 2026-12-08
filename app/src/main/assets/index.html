@@ -246,7 +246,7 @@ body.dark .solar-card h3{color:#e6f2ff}
  <div class="card">
   <h2 data-i="ageTitle">حاسبة العمر</h2>
   <label for="ageBirthDate" data-i="ageBirthLabel">تاريخ الميلاد</label>
-  <input id="ageBirthDate" type="date">
+  <input id="ageBirthDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY">
   <label for="ageAsOfDate" data-i="ageAsOfLabel">احسب العمر حتى تاريخ</label>
   <input id="ageAsOfDate" type="date">
   <div class="btnrow">
@@ -1024,9 +1024,15 @@ $('drawGraph').onclick = plotGraph;
 $('calcKeys').onclick=e=>{let b=e.target.closest('button');if(!b)return;let input=$('expression');if(b.dataset.action==='clear'){$('clearCalc').click();return;}if(b.dataset.action==='calculate'){$('calculate').click();return;}if(b.dataset.action==='backspace'){let a=input.selectionStart,z=input.selectionEnd;if(a===z&&a>0)a--;input.setRangeText('',a,z,'end');input.focus();return;}let v=b.dataset.key;if(v){let a=input.selectionStart,z=input.selectionEnd;input.setRangeText(v,a,z,'end');input.focus();}};
 
 function ageDateParts(value){
- const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||'');
- if(!m)return null;
- const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
+ let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||'');
+ let y,mo,d;
+ if(m){
+  y=Number(m[1]);mo=Number(m[2]);d=Number(m[3]);
+ }else{
+  m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value||'');
+  if(!m)return null;
+  d=Number(m[1]);mo=Number(m[2]);y=Number(m[3]);
+ }
  const date=new Date(Date.UTC(y,mo-1,d));
  if(date.getUTCFullYear()!==y||date.getUTCMonth()!==mo-1||date.getUTCDate()!==d)return null;
  return {y,mo,d};
@@ -1043,6 +1049,13 @@ function calculateAge(){
  const asOf=ageDateParts($('ageAsOfDate').value);
  const result=$('ageResult'),details=$('ageDetails');
  if(!birth||!asOf){
+  result.textContent=tr('ageInvalidDate');
+  details.textContent='';
+  return;
+ }
+ const now=new Date();
+ const today=ageDateParts(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`);
+ if(ageDays(birth)>ageDays(today)){
   result.textContent=tr('ageInvalidDate');
   details.textContent='';
   return;
@@ -1088,7 +1101,6 @@ function resetAge(){
  const now=new Date();
  const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
  $('ageAsOfDate').value=today;
- $('ageBirthDate').max=today;
  $('ageResult').textContent='—';
  $('ageDetails').textContent='';
 }
