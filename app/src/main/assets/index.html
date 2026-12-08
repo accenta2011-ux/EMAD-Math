@@ -87,6 +87,7 @@ body.dark .solar-card h3{color:#e6f2ff}
  <button class="tab" data-page="graph" data-i="tabGraph">رسم المنحنيات</button>
  <button class="tab" data-page="formula" data-i="tabFormula">القوانين</button>
  <button class="tab" data-page="history" data-i="tabHistory">السجل</button>
+ <button class="tab" data-page="notes" data-i="tabNotes">الملاحظات</button>
  <button class="tab" data-page="speedometer" data-i="tabGPS">عداد السيارة</button>
  <button class="tab" data-page="noise" data-i="tabNoise">مقياس الضوضاء</button>
 </nav>
@@ -370,6 +371,36 @@ body.dark .solar-card h3{color:#e6f2ff}
  </div>
 </section>
 
+<section id="notes" class="hidden">
+ <div class="card">
+  <div class="btnrow">
+   <h2>الملاحظات</h2>
+   <button class="btn" id="newNote">ملاحظة جديدة +</button>
+  </div>
+  <input id="notesSearch" type="search" placeholder="ابحث في الملاحظات">
+  <div id="notesList"></div>
+  <div class="btnrow">
+   <button class="btn secondary" id="showTrash">سلة المحذوفات</button>
+  </div>
+  <div id="notesTrash" class="hidden">
+   <h3>سلة المحذوفات</h3>
+   <div id="trashList"></div>
+  </div>
+  <p class="hint">تُحفظ الملاحظات محلياً على هذا الجهاز.</p>
+ </div>
+ <div class="card hidden" id="noteEditor">
+  <h2 id="noteEditorTitle">ملاحظة جديدة</h2>
+  <label for="noteTitle">عنوان الملاحظة</label>
+  <input id="noteTitle" type="text" maxlength="120" placeholder="عنوان الملاحظة">
+  <label for="noteContent">نص الملاحظة</label>
+  <textarea id="noteContent" rows="9" placeholder="اكتب ملاحظتك هنا..."></textarea>
+  <div class="btnrow">
+   <button class="btn" id="saveNote">حفظ الملاحظة</button>
+   <button class="btn secondary" id="cancelNote">إلغاء</button>
+  </div>
+ </div>
+</section>
+
 <section id="history" class="hidden">
  <div class="card"><h2 data-i="historyTitle">سجل العمليات</h2><div class="btnrow"><button class="btn secondary" id="clearHistory" data-i="clearHistory">مسح السجل</button><button class="btn gold" id="exportHistory" data-i="export">نسخ السجل</button><button class="btn gold" id="exportPdf" data-i="exportPdf">تصدير PDF</button></div><input id="historySearch" type="search" placeholder="ابحث في السجل" data-i-placeholder="historySearch" autocomplete="off"><div id="historyList"></div><p class="hint" data-i="savedLocal">يُحفظ السجل والمفضلة على هذا الجهاز فقط.</p></div>
  <div class="card"><div class="btnrow"><h2 data-i="favorites">المفضلة</h2><button class="btn secondary" id="clearFavorites" data-i="clearFavorites">مسح المفضلة</button></div><input id="favoriteSearch" type="search" placeholder="ابحث في المفضلة" data-i-placeholder="favoriteSearch" autocomplete="off"><div id="favoritesList"></div></div>
@@ -378,8 +409,8 @@ body.dark .solar-card h3{color:#e6f2ff}
 </main>
 <script>
 const translations={
-ar:{subtitle:'موسوعة التحويلات والمعادلات',tagline:'أدوات علمية وهندسية تعمل دون اتصال بالإنترنت',tabConvert:'التحويلات',tabCalc:'الحاسبة',tabElectric:'الكهرباء',electricTitle:'الحاسبة الكهربائية',tabSolar:'الطاقة الشمسية',solarTitle:'حاسبة الطاقة الشمسية',tabGeometry:'الهندسة',tabAge:'حساب العمر',ageTitle:'حاسبة العمر',ageBirthLabel:'تاريخ الميلاد',ageAsOfLabel:'احسب العمر حتى تاريخ',ageCalculate:'احسب العمر',ageReset:'إعادة ضبط',ageInvalidDate:'يرجى إدخال تاريخين صحيحين.',ageBeforeBirth:'تاريخ الحساب يسبق تاريخ الميلاد.',ageTotalDays:'إجمالي الأيام',ageTotalWeeks:'إجمالي الأسابيع',ageNextBirthday:'عيد الميلاد القادم',ageRemaining:'الأيام المتبقية لعيد الميلاد',tabPhysics:'الفيزياء',tabGraph:'رسم المنحنيات',graphTitle:'رسم المنحنيات الرياضية',graphHint:'أدخل دالة رياضية وحدد مجال محور X لرسم المنحنى.',graphFunction:'الدالة بدلالة x',graphMin:'بداية X',graphMax:'نهاية X',drawGraph:'ارسم المنحنى',graphInvalid:'تحقق من الدالة وحدود محور X.',physicsTitle:'حاسبة الفيزياء',physicsSpeed:'السرعة = المسافة ÷ الزمن',physicsDistance:'المسافة = السرعة × الزمن',physicsTime:'الزمن = المسافة ÷ السرعة',physicsForce:'القوة = الكتلة × التسارع',physicsWork:'الشغل = القوة × المسافة',physicsPower:'القدرة = الشغل ÷ الزمن',physicsDensity:'الكثافة = الكتلة ÷ الحجم',physicsPressure:'الضغط = القوة ÷ المساحة',physicsHint:'اختر القانون وأدخل القيم المطلوبة لحساب المجهول.',physicsLaw:'القانون الفيزيائي',physicsCalculate:'احسب',physicsEnter:'أدخل القيم ثم اضغط احسب',physicsInvalid:'أدخل قيمتين صحيحتين غير سالبتين.',physicsNonZero:'القيمة الثانية يجب أن تكون أكبر من صفر.',physicsError:'تعذر الحساب؛ تحقق من القيم.',distanceName:'المسافة',timeName:'الزمن',speedName:'السرعة',massName:'الكتلة',accelerationName:'التسارع',forceName:'القوة',workName:'الشغل',powerName:'القدرة',volumeName:'الحجم',densityName:'الكثافة',areaName:'المساحة',pressureName:'الضغط',tabFormula:'القوانين',tabHistory:'السجل',tabGPS:'عداد السيارة',tabNoise:'مقياس الضوضاء',noiseTitle:'مقياس شدة الضوضاء',noiseHint:'قراءة تقريبية لمستوى الصوت المحيط باستخدام ميكروفون الهاتف.',noiseLevel:'مستوى الصوت',noiseStart:'تشغيل القياس',noiseStop:'إيقاف',noiseStatusLabel:'الحالة:',noiseWarning:'القراءة تقريبية وتتأثر بنوع الهاتف والميكروفون، وليست قياساً احترافياً أو معايراً. لا يتم تسجيل الصوت أو حفظه.',gpsTitle:'عداد سرعة السيارة GPS',gpsHint:'يعرض السرعة المقدرة من استقبال GPS. استخدمه كأداة معلوماتية فقط.',vehicleSpeed:'سرعة المركبة',gpsStart:'تشغيل GPS',gpsStop:'إيقاف',gpsStatusLabel:'حالة GPS',gpsAccuracyLabel:'دقة الموقع',gpsSafety:'قد تتأثر القراءة بالمباني والأنفاق وضعف الإشارة. لا تعتمد عليه بديلاً عن عداد السيارة، ولا تتفاعل مع الهاتف أثناء القيادة.',converterTitle:'محول الوحدات العالمي',measureType:'نوع القياس',fromUnit:'من وحدة',toUnit:'إلى وحدة',value:'القيمة',offline:'تتم الحسابات على جهازك ولا تحتاج إلى إنترنت.',scientificCalc:'الحاسبة العلمية',expression:'العملية الحسابية',calculate:'احسب',clear:'مسح',geometryTitle:'حاسبة الهندسة',shape:'الشكل الهندسي',square:'مربع',rectangle:'مستطيل',triangle:'مثلث (قاعدة وارتفاع)',circle:'دائرة',cube:'مكعب',cylinder:'أسطوانة',lawsTitle:'القوانين والمعادلات',field:'المجال',themeLight:'الوضع النهاري',themeDark:'الوضع الليلي',historyTitle:'سجل العمليات',historySearch:'ابحث في السجل',favoriteSearch:'ابحث في المفضلة',clearHistory:'مسح السجل',confirmClearHistory:'هل أنت متأكد من مسح سجل العمليات بالكامل؟',confirmClearFavorites:'هل أنت متأكد من مسح جميع المفضلة؟',export:'نسخ السجل',exportPdf:'تصدير PDF',savedLocal:'يُحفظ السجل والمفضلة على هذا الجهاز فقط.',favorites:'المفضلة',clearFavorites:'مسح المفضلة',length:'الطول / Length',mass:'الكتلة / Mass',area:'المساحة / Area',volume:'الحجم / Volume',speed:'السرعة / Speed',time:'الزمن / Time',pressure:'الضغط / Pressure',energy:'الطاقة / Energy',power:'القدرة / Power',data:'البيانات / Data',temperature:'الحرارة / Temperature',angle:'الزاوية / Angle',frequency:'التردد / Frequency',force:'القوة / Force',torque:'عزم الدوران / Torque',voltage:'الجهد الكهربائي / Voltage',current:'التيار الكهربائي / Current',resistance:'المقاومة / Resistance',radius:'نصف القطر',side:'طول الضلع',width:'العرض',height:'الارتفاع',base:'القاعدة',lengthField:'الطول',result:'النتيجة',noHistory:'لا توجد عمليات محفوظة بعد.',noSearchResults:'لا توجد نتائج مطابقة.',remove:'حذف',favorite:'حفظ في المفضلة',conversion:'تحويل',calcRecord:'حساب',geoRecord:'هندسة'},
-en:{subtitle:'Conversions & Equations Encyclopedia',tagline:'Scientific and engineering tools that work offline',tabConvert:'Converter',tabCalc:'Calculator',tabElectric:'Electricity',electricTitle:'Electrical Calculator',tabSolar:'Solar Energy',solarTitle:'Solar Calculator',tabGeometry:'Geometry',tabAge:'Age Calculator',ageTitle:'Age Calculator',ageBirthLabel:'Date of birth',ageAsOfLabel:'Calculate age as of',ageCalculate:'Calculate age',ageReset:'Reset',ageInvalidDate:'Please enter two valid dates.',ageBeforeBirth:'The calculation date is before the birth date.',ageTotalDays:'Total days',ageTotalWeeks:'Total weeks',ageNextBirthday:'Next birthday',ageRemaining:'Days until next birthday',tabPhysics:'Physics',tabGraph:'Graph',graphTitle:'Function Plotter',graphHint:'Enter a function and set the X-axis range.',graphFunction:'Function of x',graphMin:'X minimum',graphMax:'X maximum',drawGraph:'Draw graph',graphInvalid:'Check the function and X-axis limits.',physicsTitle:'Physics Calculator',physicsSpeed:'Speed = Distance ÷ Time',physicsDistance:'Distance = Speed × Time',physicsTime:'Time = Distance ÷ Speed',physicsForce:'Force = Mass × Acceleration',physicsWork:'Work = Force × Distance',physicsPower:'Power = Work ÷ Time',physicsDensity:'Density = Mass ÷ Volume',physicsPressure:'Pressure = Force ÷ Area',physicsHint:'Choose a formula and enter the values to calculate the unknown.',physicsLaw:'Physics formula',physicsCalculate:'Calculate',physicsEnter:'Enter the values, then tap Calculate',physicsInvalid:'Enter two valid non-negative values.',physicsNonZero:'The second value must be greater than zero.',physicsError:'Calculation failed; check the values.',distanceName:'Distance',timeName:'Time',speedName:'Speed',massName:'Mass',accelerationName:'Acceleration',forceName:'Force',workName:'Work',powerName:'Power',volumeName:'Volume',densityName:'Density',areaName:'Area',pressureName:'Pressure',tabFormula:'Formulas',tabHistory:'History',tabGPS:'Car Speed',tabNoise:'Noise Meter',noiseTitle:'Noise Level Meter',noiseHint:'Approximate ambient sound reading using the phone microphone.',noiseLevel:'Sound level',noiseStart:'Start measuring',noiseStop:'Stop',noiseStatusLabel:'Status:',noiseWarning:'Readings are approximate and depend on the phone and microphone. This is not a calibrated professional meter. Audio is not recorded or saved.',gpsTitle:'GPS Car Speedometer',gpsHint:'Displays estimated speed from GPS. For informational use only.',vehicleSpeed:'Vehicle speed',gpsStart:'Start GPS',gpsStop:'Stop',gpsStatusLabel:'GPS status',gpsAccuracyLabel:'Location accuracy',gpsSafety:'Buildings, tunnels and weak signals may affect readings. Do not use as a replacement for the vehicle speedometer or interact with the phone while driving.',converterTitle:'Universal Unit Converter',measureType:'Measurement type',fromUnit:'From unit',toUnit:'To unit',value:'Value',offline:'Calculations run on your device. No internet required.',scientificCalc:'Scientific Calculator',expression:'Expression',calculate:'Calculate',clear:'Clear',geometryTitle:'Geometry Calculator',shape:'Geometric shape',square:'Square',rectangle:'Rectangle',triangle:'Triangle (base & height)',circle:'Circle',cube:'Cube',cylinder:'Cylinder',lawsTitle:'Laws & Equations',field:'Field',themeLight:'Light mode',themeDark:'Dark mode',historyTitle:'Calculation History',historySearch:'Search history',favoriteSearch:'Search favorites',clearHistory:'Clear history',confirmClearHistory:'Are you sure you want to clear all history?',confirmClearFavorites:'Are you sure you want to clear all favorites?',export:'Copy history',exportPdf:'Export PDF',savedLocal:'History and favorites are stored only on this device.',favorites:'Favorites',clearFavorites:'Clear favorites',length:'Length',mass:'Mass',area:'Area',volume:'Volume',speed:'Speed',time:'Time',pressure:'Pressure',energy:'Energy',power:'Power',data:'Digital data',temperature:'Temperature',angle:'Angle',frequency:'Frequency',force:'Force',torque:'Torque',voltage:'Voltage',current:'Current',resistance:'Resistance',radius:'Radius',side:'Side length',width:'Width',height:'Height',base:'Base',lengthField:'Length',result:'Result',noHistory:'No saved operations yet.',noSearchResults:'No matching results.',remove:'Delete',favorite:'Save favorite',conversion:'Conversion',calcRecord:'Calculation',geoRecord:'Geometry'}
+ar:{subtitle:'موسوعة التحويلات والمعادلات',tagline:'أدوات علمية وهندسية تعمل دون اتصال بالإنترنت',tabConvert:'التحويلات',tabCalc:'الحاسبة',tabElectric:'الكهرباء',electricTitle:'الحاسبة الكهربائية',tabSolar:'الطاقة الشمسية',solarTitle:'حاسبة الطاقة الشمسية',tabGeometry:'الهندسة',tabAge:'حساب العمر',ageTitle:'حاسبة العمر',ageBirthLabel:'تاريخ الميلاد',ageAsOfLabel:'احسب العمر حتى تاريخ',ageCalculate:'احسب العمر',ageReset:'إعادة ضبط',ageInvalidDate:'يرجى إدخال تاريخين صحيحين.',ageBeforeBirth:'تاريخ الحساب يسبق تاريخ الميلاد.',ageTotalDays:'إجمالي الأيام',ageTotalWeeks:'إجمالي الأسابيع',ageNextBirthday:'عيد الميلاد القادم',ageRemaining:'الأيام المتبقية لعيد الميلاد',tabPhysics:'الفيزياء',tabGraph:'رسم المنحنيات',graphTitle:'رسم المنحنيات الرياضية',graphHint:'أدخل دالة رياضية وحدد مجال محور X لرسم المنحنى.',graphFunction:'الدالة بدلالة x',graphMin:'بداية X',graphMax:'نهاية X',drawGraph:'ارسم المنحنى',graphInvalid:'تحقق من الدالة وحدود محور X.',physicsTitle:'حاسبة الفيزياء',physicsSpeed:'السرعة = المسافة ÷ الزمن',physicsDistance:'المسافة = السرعة × الزمن',physicsTime:'الزمن = المسافة ÷ السرعة',physicsForce:'القوة = الكتلة × التسارع',physicsWork:'الشغل = القوة × المسافة',physicsPower:'القدرة = الشغل ÷ الزمن',physicsDensity:'الكثافة = الكتلة ÷ الحجم',physicsPressure:'الضغط = القوة ÷ المساحة',physicsHint:'اختر القانون وأدخل القيم المطلوبة لحساب المجهول.',physicsLaw:'القانون الفيزيائي',physicsCalculate:'احسب',physicsEnter:'أدخل القيم ثم اضغط احسب',physicsInvalid:'أدخل قيمتين صحيحتين غير سالبتين.',physicsNonZero:'القيمة الثانية يجب أن تكون أكبر من صفر.',physicsError:'تعذر الحساب؛ تحقق من القيم.',distanceName:'المسافة',timeName:'الزمن',speedName:'السرعة',massName:'الكتلة',accelerationName:'التسارع',forceName:'القوة',workName:'الشغل',powerName:'القدرة',volumeName:'الحجم',densityName:'الكثافة',areaName:'المساحة',pressureName:'الضغط',tabFormula:'القوانين',tabHistory:'السجل',tabNotes:'الملاحظات',tabGPS:'عداد السيارة',tabNoise:'مقياس الضوضاء',noiseTitle:'مقياس شدة الضوضاء',noiseHint:'قراءة تقريبية لمستوى الصوت المحيط باستخدام ميكروفون الهاتف.',noiseLevel:'مستوى الصوت',noiseStart:'تشغيل القياس',noiseStop:'إيقاف',noiseStatusLabel:'الحالة:',noiseWarning:'القراءة تقريبية وتتأثر بنوع الهاتف والميكروفون، وليست قياساً احترافياً أو معايراً. لا يتم تسجيل الصوت أو حفظه.',gpsTitle:'عداد سرعة السيارة GPS',gpsHint:'يعرض السرعة المقدرة من استقبال GPS. استخدمه كأداة معلوماتية فقط.',vehicleSpeed:'سرعة المركبة',gpsStart:'تشغيل GPS',gpsStop:'إيقاف',gpsStatusLabel:'حالة GPS',gpsAccuracyLabel:'دقة الموقع',gpsSafety:'قد تتأثر القراءة بالمباني والأنفاق وضعف الإشارة. لا تعتمد عليه بديلاً عن عداد السيارة، ولا تتفاعل مع الهاتف أثناء القيادة.',converterTitle:'محول الوحدات العالمي',measureType:'نوع القياس',fromUnit:'من وحدة',toUnit:'إلى وحدة',value:'القيمة',offline:'تتم الحسابات على جهازك ولا تحتاج إلى إنترنت.',scientificCalc:'الحاسبة العلمية',expression:'العملية الحسابية',calculate:'احسب',clear:'مسح',geometryTitle:'حاسبة الهندسة',shape:'الشكل الهندسي',square:'مربع',rectangle:'مستطيل',triangle:'مثلث (قاعدة وارتفاع)',circle:'دائرة',cube:'مكعب',cylinder:'أسطوانة',lawsTitle:'القوانين والمعادلات',field:'المجال',themeLight:'الوضع النهاري',themeDark:'الوضع الليلي',historyTitle:'سجل العمليات',historySearch:'ابحث في السجل',favoriteSearch:'ابحث في المفضلة',clearHistory:'مسح السجل',confirmClearHistory:'هل أنت متأكد من مسح سجل العمليات بالكامل؟',confirmClearFavorites:'هل أنت متأكد من مسح جميع المفضلة؟',export:'نسخ السجل',exportPdf:'تصدير PDF',savedLocal:'يُحفظ السجل والمفضلة على هذا الجهاز فقط.',favorites:'المفضلة',clearFavorites:'مسح المفضلة',length:'الطول / Length',mass:'الكتلة / Mass',area:'المساحة / Area',volume:'الحجم / Volume',speed:'السرعة / Speed',time:'الزمن / Time',pressure:'الضغط / Pressure',energy:'الطاقة / Energy',power:'القدرة / Power',data:'البيانات / Data',temperature:'الحرارة / Temperature',angle:'الزاوية / Angle',frequency:'التردد / Frequency',force:'القوة / Force',torque:'عزم الدوران / Torque',voltage:'الجهد الكهربائي / Voltage',current:'التيار الكهربائي / Current',resistance:'المقاومة / Resistance',radius:'نصف القطر',side:'طول الضلع',width:'العرض',height:'الارتفاع',base:'القاعدة',lengthField:'الطول',result:'النتيجة',noHistory:'لا توجد عمليات محفوظة بعد.',noSearchResults:'لا توجد نتائج مطابقة.',remove:'حذف',favorite:'حفظ في المفضلة',conversion:'تحويل',calcRecord:'حساب',geoRecord:'هندسة'},
+en:{subtitle:'Conversions & Equations Encyclopedia',tagline:'Scientific and engineering tools that work offline',tabConvert:'Converter',tabCalc:'Calculator',tabElectric:'Electricity',electricTitle:'Electrical Calculator',tabSolar:'Solar Energy',solarTitle:'Solar Calculator',tabGeometry:'Geometry',tabAge:'Age Calculator',ageTitle:'Age Calculator',ageBirthLabel:'Date of birth',ageAsOfLabel:'Calculate age as of',ageCalculate:'Calculate age',ageReset:'Reset',ageInvalidDate:'Please enter two valid dates.',ageBeforeBirth:'The calculation date is before the birth date.',ageTotalDays:'Total days',ageTotalWeeks:'Total weeks',ageNextBirthday:'Next birthday',ageRemaining:'Days until next birthday',tabPhysics:'Physics',tabGraph:'Graph',graphTitle:'Function Plotter',graphHint:'Enter a function and set the X-axis range.',graphFunction:'Function of x',graphMin:'X minimum',graphMax:'X maximum',drawGraph:'Draw graph',graphInvalid:'Check the function and X-axis limits.',physicsTitle:'Physics Calculator',physicsSpeed:'Speed = Distance ÷ Time',physicsDistance:'Distance = Speed × Time',physicsTime:'Time = Distance ÷ Speed',physicsForce:'Force = Mass × Acceleration',physicsWork:'Work = Force × Distance',physicsPower:'Power = Work ÷ Time',physicsDensity:'Density = Mass ÷ Volume',physicsPressure:'Pressure = Force ÷ Area',physicsHint:'Choose a formula and enter the values to calculate the unknown.',physicsLaw:'Physics formula',physicsCalculate:'Calculate',physicsEnter:'Enter the values, then tap Calculate',physicsInvalid:'Enter two valid non-negative values.',physicsNonZero:'The second value must be greater than zero.',physicsError:'Calculation failed; check the values.',distanceName:'Distance',timeName:'Time',speedName:'Speed',massName:'Mass',accelerationName:'Acceleration',forceName:'Force',workName:'Work',powerName:'Power',volumeName:'Volume',densityName:'Density',areaName:'Area',pressureName:'Pressure',tabFormula:'Formulas',tabHistory:'History',tabNotes:'Notes',tabGPS:'Car Speed',tabNoise:'Noise Meter',noiseTitle:'Noise Level Meter',noiseHint:'Approximate ambient sound reading using the phone microphone.',noiseLevel:'Sound level',noiseStart:'Start measuring',noiseStop:'Stop',noiseStatusLabel:'Status:',noiseWarning:'Readings are approximate and depend on the phone and microphone. This is not a calibrated professional meter. Audio is not recorded or saved.',gpsTitle:'GPS Car Speedometer',gpsHint:'Displays estimated speed from GPS. For informational use only.',vehicleSpeed:'Vehicle speed',gpsStart:'Start GPS',gpsStop:'Stop',gpsStatusLabel:'GPS status',gpsAccuracyLabel:'Location accuracy',gpsSafety:'Buildings, tunnels and weak signals may affect readings. Do not use as a replacement for the vehicle speedometer or interact with the phone while driving.',converterTitle:'Universal Unit Converter',measureType:'Measurement type',fromUnit:'From unit',toUnit:'To unit',value:'Value',offline:'Calculations run on your device. No internet required.',scientificCalc:'Scientific Calculator',expression:'Expression',calculate:'Calculate',clear:'Clear',geometryTitle:'Geometry Calculator',shape:'Geometric shape',square:'Square',rectangle:'Rectangle',triangle:'Triangle (base & height)',circle:'Circle',cube:'Cube',cylinder:'Cylinder',lawsTitle:'Laws & Equations',field:'Field',themeLight:'Light mode',themeDark:'Dark mode',historyTitle:'Calculation History',historySearch:'Search history',favoriteSearch:'Search favorites',clearHistory:'Clear history',confirmClearHistory:'Are you sure you want to clear all history?',confirmClearFavorites:'Are you sure you want to clear all favorites?',export:'Copy history',exportPdf:'Export PDF',savedLocal:'History and favorites are stored only on this device.',favorites:'Favorites',clearFavorites:'Clear favorites',length:'Length',mass:'Mass',area:'Area',volume:'Volume',speed:'Speed',time:'Time',pressure:'Pressure',energy:'Energy',power:'Power',data:'Digital data',temperature:'Temperature',angle:'Angle',frequency:'Frequency',force:'Force',torque:'Torque',voltage:'Voltage',current:'Current',resistance:'Resistance',radius:'Radius',side:'Side length',width:'Width',height:'Height',base:'Base',lengthField:'Length',result:'Result',noHistory:'No saved operations yet.',noSearchResults:'No matching results.',remove:'Delete',favorite:'Save favorite',conversion:'Conversion',calcRecord:'Calculation',geoRecord:'Geometry'}
 };
 let lang='ar';const $=id=>document.getElementById(id);
 function tr(k){return translations[lang][k]||k}
@@ -451,7 +482,7 @@ const formulas=[
 function renderFormulas(){let q=$('formulaSearch').value.toLowerCase(),c=$('formulaCat').value;let arr=formulas.filter(x=>(c==='all'||x[0]===c)&&(x[1]+' '+x[2]).toLowerCase().includes(q));$('formulaList').innerHTML=arr.map((x,i)=>`<div class="formula"><b>${x[1]} <span class="pill">${x[0]}</span></b>${x[2]}<button class="btn secondary" onclick="addFavorite('${encodeURIComponent(x[1]+' — '+x[2])}')">${tr('favorite')}</button></div>`).join('')||'<p class="hint">No results.</p>'}
 window.addFavorite=s=>{let v=decodeURIComponent(s);if(!favorites.includes(v))favorites.unshift(v);localStorage.setItem('emadFavorites',JSON.stringify(favorites));renderHistory()};
 $('formulaCat').onchange=renderFormulas;$('formulaSearch').oninput=renderFormulas;
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['convert','calc','electric','solar','geometry','age','physics','graph','formula','history','speedometer','noise'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page));});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['convert','calc','electric','solar','geometry','age','physics','graph','formula','history','notes','speedometer','noise'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page));});
 renderHistory();renderFormulas();
 
 
@@ -1096,6 +1127,175 @@ function calculateAge(){
  <p>${tr('ageRemaining')}: <b>${fmt(remaining)}</b></p>`;
  saveRecord('age',`${result.textContent} | ${totalDays} days`);
 }
+
+let notes=JSON.parse(localStorage.getItem('emadNotes')||'[]');
+
+function saveNotes(){
+ localStorage.setItem('emadNotes',JSON.stringify(notes));
+}
+
+
+let deletedNotes=JSON.parse(localStorage.getItem('emadDeletedNotes')||'[]');
+
+function saveDeletedNotes(){
+ localStorage.setItem('emadDeletedNotes',JSON.stringify(deletedNotes));
+}
+
+function renderTrash(){
+ const list=$('trashList');
+
+ list.innerHTML=deletedNotes.length
+  ? deletedNotes.map((note,index)=>`
+   <div class="history-item">
+    <span>
+     <b>${escapeHtml(note.title||'ملاحظة بدون عنوان')}</b><br>
+     <small>${escapeHtml(note.date||'')}</small>
+    </span>
+    <div class="btnrow">
+     <button class="btn" onclick="restoreNote(${index})">استعادة</button>
+     <button class="btn secondary" onclick="permanentlyDeleteNote(${index})">حذف نهائي</button>
+    </div>
+   </div>`).join('')
+  : '<p class="hint">سلة المحذوفات فارغة.</p>';
+}
+
+function renderNotes(){
+ const list=$('notesList');
+ const query=$('notesSearch').value.trim().toLocaleLowerCase();
+ const filtered=notes
+  .map((note,index)=>({note,index}))
+  .filter(({note})=>(String(note.title)+' '+String(note.content)).toLocaleLowerCase().includes(query));
+
+ list.innerHTML=filtered.length
+  ? filtered.map(({note,index})=>`
+   <div class="history-item">
+    <span>
+     <b>${escapeHtml(note.title||'ملاحظة بدون عنوان')}</b><br>
+     <small>${escapeHtml(note.date||'')}</small>
+    </span>
+    <div class="btnrow">
+     <button class="btn" onclick="editNote(${index})">فتح</button>
+     <button class="btn secondary" onclick="deleteNote(${index})">حذف</button>
+    </div>
+   </div>`).join('')
+  : `<p class="hint">${query?'لا توجد نتائج مطابقة.':'لا توجد ملاحظات محفوظة بعد.'}</p>`;
+}
+
+
+let editingNoteIndex=-1;
+
+function newNote(){
+ editingNoteIndex=-1;
+ $('noteEditorTitle').textContent='ملاحظة جديدة';
+ $('noteTitle').value='';
+ $('noteContent').value='';
+ $('noteEditor').classList.remove('hidden');
+ $('noteTitle').focus();
+}
+
+window.editNote=function(index){
+ const note=notes[index];
+ if(!note)return;
+
+ editingNoteIndex=index;
+ $('noteEditorTitle').textContent='تعديل الملاحظة';
+ $('noteTitle').value=note.title||'';
+ $('noteContent').value=note.content||'';
+ $('noteEditor').classList.remove('hidden');
+ $('noteTitle').focus();
+};
+
+
+
+window.deleteNote=function(index){
+ if(index<0||index>=notes.length)return;
+
+ if(editingNoteIndex===index){
+  $('noteEditor').classList.add('hidden');
+  editingNoteIndex=-1;
+ }
+
+ const note=notes.splice(index,1)[0];
+ if(editingNoteIndex>index)editingNoteIndex--;
+ note.deletedAt=new Date().toLocaleString();
+ deletedNotes.unshift(note);
+
+ saveNotes();
+ saveDeletedNotes();
+ renderNotes();
+ renderTrash();
+};
+
+
+window.restoreNote=function(index){
+ if(index<0||index>=deletedNotes.length)return;
+
+ const note=deletedNotes.splice(index,1)[0];
+ delete note.deletedAt;
+ if(editingNoteIndex>=0)editingNoteIndex++;
+ notes.unshift(note);
+
+ saveNotes();
+ saveDeletedNotes();
+ renderNotes();
+ renderTrash();
+};
+
+
+window.permanentlyDeleteNote=function(index){
+ if(index<0||index>=deletedNotes.length)return;
+
+ if(!confirm('هل أنت متأكد من حذف هذه الملاحظة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.'))return;
+
+ deletedNotes.splice(index,1);
+ saveDeletedNotes();
+ renderTrash();
+};
+
+function saveNote(){
+ const title=$('noteTitle').value.trim();
+ const content=$('noteContent').value.trim();
+
+ if(!title&&!content){
+  alert('اكتب عنوان الملاحظة أو محتواها أولاً.');
+  return;
+ }
+
+ const now=new Date().toLocaleString();
+
+ if(editingNoteIndex>=0&&notes[editingNoteIndex]){
+  notes[editingNoteIndex].title=title;
+  notes[editingNoteIndex].content=content;
+  notes[editingNoteIndex].date=now;
+ }else{
+  notes.unshift({
+   id:Date.now().toString(),
+   title,
+   content,
+   date:now
+  });
+ }
+
+ saveNotes();
+ renderNotes();
+ $('noteEditor').classList.add('hidden');
+ editingNoteIndex=-1;
+}
+
+$('newNote').onclick=newNote;
+$('showTrash').onclick=()=>{
+ const trash=$('notesTrash');
+ trash.classList.toggle('hidden');
+ if(!trash.classList.contains('hidden'))renderTrash();
+};
+$('saveNote').onclick=saveNote;
+$('cancelNote').onclick=()=>{
+ $('noteEditor').classList.add('hidden');
+ editingNoteIndex=-1;
+};
+$('notesSearch').addEventListener('input',renderNotes);
+renderNotes();
+
 function resetAge(){
  $('ageBirthDate').value='';
  const now=new Date();
