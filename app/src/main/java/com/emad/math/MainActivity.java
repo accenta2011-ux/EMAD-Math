@@ -46,6 +46,21 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new AppBridge(), "AndroidGPS");
         web.setWebViewClient(new WebViewClient());
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message,
+                                       android.webkit.JsResult result) {
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok,
+                        (dialog, which) -> result.confirm())
+                    .setNegativeButton(android.R.string.cancel,
+                        (dialog, which) -> result.cancel())
+                    .setOnCancelListener(dialog -> result.cancel())
+                    .show();
+                return true;
+            }
+        });
         web.setBackgroundColor(0xFFF2F5FA);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
