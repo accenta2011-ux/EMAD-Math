@@ -17,6 +17,12 @@ import android.webkit.WebSettings;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.print.PrintJob;
+import android.util.Base64;
+import java.security.SecureRandom;
+import javax.crypto.spec.SecretKeySpec;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -30,6 +36,7 @@ public class MainActivity extends Activity {
     private volatile boolean noiseRunning = false;
     private Thread noiseThread;
     private AudioRecord audioRecord;
+    private volatile byte[] notesMasterKey = null;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -42,10 +49,58 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setAllowContentAccess(false);
 
         web.addJavascriptInterface(new AppBridge(), "AndroidGPS");
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+
+            private boolean isAllowedAppPage(String url) {
+                return "file:///android_asset/index.html".equals(url);
+            }
+
+            private android.webkit.WebResourceResponse blockedResource() {
+                return new android.webkit.WebResourceResponse(
+                    "text/plain",
+                    "UTF-8",
+                    403,
+                    "Blocked",
+                    java.util.Collections.emptyMap(),
+                    new java.io.ByteArrayInputStream(new byte[0])
+                );
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                    WebView view, String url) {
+                return !isAllowedAppPage(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                    WebView view,
+                    android.webkit.WebResourceRequest request) {
+                String url = request == null || request.getUrl() == null
+                    ? null : request.getUrl().toString();
+                return !isAllowedAppPage(url);
+            }
+
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(
+                    WebView view, String url) {
+                return isAllowedAppPage(url) ? null : blockedResource();
+            }
+
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(
+                    WebView view,
+                    android.webkit.WebResourceRequest request) {
+                String url = request == null || request.getUrl() == null
+                    ? null : request.getUrl().toString();
+                return isAllowedAppPage(url) ? null : blockedResource();
+            }
+        });
         web.setWebChromeClient(new android.webkit.WebChromeClient() {
             @Override
             public boolean onJsConfirm(WebView view, String url, String message,
@@ -179,8 +234,447 @@ public class MainActivity extends Activity {
         });
     }
 
+    @JavascriptInterface
+    public boolean setupNotesPin(String pin) {
+        if (pin == null || pin.length() < 6 || pin.length() > 12
+                || !pin.matches("[0-9]{6,12}")) {
+            return false;
+        }
+        try {
+            return MainActivity.this.setupNotesSecurity(pin.toCharArray());
+        } catch (Exception e) {
+            return false;
+        }
     }
 
+    @JavascriptInterface
+    public boolean unlockNotes(String pin) {
+        if (pin == null || pin.length() < 6 || pin.length() > 12
+                || !pin.matches("[0-9]{6,12}")) {
+            return false;
+        }
+        try {
+            return MainActivity.this.unlockNotesSecurity(pin.toCharArray());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+
+
+    @JavascriptInterface
+    public boolean isNotesPinConfigured() {
+        android.content.SharedPreferences prefs =
+            MainActivity.this.getNotesSecurityPrefs();
+
+        return prefs.contains("notes_salt")
+            && prefs.contains("wrapped_master_key");
+    }
+
+    @JavascriptInterface
+    public boolean isNotesSessionUnlocked() {
+        return MainActivity.this.notesMasterKey != null;
+    }
+
+    @JavascriptInterface
+    public String encryptNote(String noteId, String plainText) {
+        try {
+            return MainActivity.this.encryptLockedNote(noteId, plainText);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @JavascriptInterface
+    public String decryptNote(String noteId, String encryptedData) {
+        try {
+            return MainActivity.this.decryptLockedNote(noteId, encryptedData);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
+    }
+
+    private android.content.SharedPreferences getNotesSecurityPrefs() {
+        return getSharedPreferences("emad_notes_security", MODE_PRIVATE);
+    }
+
+    private boolean setupNotesSecurity(char[] pin) throws Exception {
+        byte[] salt = null;
+        byte[] masterKey = null;
+        byte[] wrappingKey = null;
+
+        try {
+            android.content.SharedPreferences prefs =
+                getNotesSecurityPrefs();
+
+            if (prefs.contains("notes_salt")
+                    || prefs.contains("wrapped_master_key")) {
+                return false;
+            }
+
+            salt = generateNotesSalt();
+            masterKey = new byte[32];
+            new SecureRandom().nextBytes(masterKey);
+
+            wrappingKey = deriveNotesKey(pin, salt);
+
+            String wrappedKey = encryptNotesData(
+                wrappingKey,
+                Base64.encodeToString(masterKey, Base64.NO_WRAP)
+            );
+
+            boolean saved = prefs.edit()
+                .putString("notes_salt",
+                    Base64.encodeToString(salt, Base64.NO_WRAP))
+                .putString("wrapped_master_key", wrappedKey)
+                .commit();
+
+            if (!saved) {
+                throw new Exception("تعذر حفظ إعدادات الحماية");
+            }
+
+            synchronized (this) {
+                if (notesMasterKey != null) {
+                    java.util.Arrays.fill(notesMasterKey, (byte) 0);
+                }
+                notesMasterKey = masterKey;
+                masterKey = null;
+            }
+            return true;
+
+        } finally {
+            if (wrappingKey != null) {
+                java.util.Arrays.fill(wrappingKey, (byte) 0);
+            }
+            if (masterKey != null) {
+                java.util.Arrays.fill(masterKey, (byte) 0);
+            }
+            if (pin != null) {
+                java.util.Arrays.fill(pin, (char) 0);
+            }
+            if (salt != null) {
+                java.util.Arrays.fill(salt, (byte) 0);
+            }
+        }
+    }
+
+    private boolean unlockNotesSecurity(char[] pin) throws Exception {
+        byte[] wrappingKey = null;
+        byte[] masterKey = null;
+        byte[] salt = null;
+        String encodedMasterKey = null;
+
+        try {
+            android.content.SharedPreferences prefs =
+                getNotesSecurityPrefs();
+
+            String saltText = prefs.getString("notes_salt", null);
+            String wrappedKey = prefs.getString("wrapped_master_key", null);
+
+            if (saltText == null || wrappedKey == null) {
+                return false;
+            }
+
+            salt = Base64.decode(saltText, Base64.NO_WRAP);
+            if (salt.length != 16) {
+                throw new IllegalArgumentException("بيانات الحماية غير صالحة");
+            }
+
+            wrappingKey = deriveNotesKey(pin, salt);
+            encodedMasterKey =
+                decryptNotesData(wrappingKey, wrappedKey);
+
+            masterKey = Base64.decode(
+                encodedMasterKey, Base64.NO_WRAP
+            );
+            encodedMasterKey = null;
+
+            if (masterKey.length != 32) {
+                throw new IllegalArgumentException("المفتاح الرئيسي غير صالح");
+            }
+
+            synchronized (this) {
+                if (notesMasterKey != null) {
+                    java.util.Arrays.fill(notesMasterKey, (byte) 0);
+                }
+                notesMasterKey = masterKey;
+                masterKey = null;
+            }
+            return true;
+
+        } finally {
+            encodedMasterKey = null;
+            if (wrappingKey != null) {
+                java.util.Arrays.fill(wrappingKey, (byte) 0);
+            }
+            if (masterKey != null) {
+                java.util.Arrays.fill(masterKey, (byte) 0);
+            }
+            if (pin != null) {
+                java.util.Arrays.fill(pin, (char) 0);
+            }
+            if (salt != null) {
+                java.util.Arrays.fill(salt, (byte) 0);
+            }
+        }
+    }
+
+    private byte[] generateNotesSalt() {
+        byte[] salt = new byte[16];
+        new SecureRandom().nextBytes(salt);
+        return salt;
+    }
+
+    private byte[] deriveNotesKey(char[] pin, byte[] salt)
+            throws Exception {
+        if (pin == null || pin.length < 6 || pin.length > 12
+                || salt == null || salt.length != 16) {
+            throw new IllegalArgumentException("بيانات PIN أو Salt غير صالحة");
+        }
+
+        byte[] passwordBytes = new byte[pin.length];
+        byte[] saltBlock = new byte[salt.length + 4];
+        byte[] u = null;
+        byte[] derivedKey = new byte[32];
+        boolean success = false;
+
+        try {
+            for (int i = 0; i < pin.length; i++) {
+                if (pin[i] < '0' || pin[i] > '9') {
+                    throw new IllegalArgumentException("PIN يجب أن يتكون من أرقام فقط");
+                }
+                passwordBytes[i] = (byte) pin[i];
+            }
+
+            System.arraycopy(salt, 0, saltBlock, 0, salt.length);
+            saltBlock[salt.length + 3] = 1;
+
+            javax.crypto.Mac mac =
+                javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(passwordBytes, "HmacSHA256"));
+
+            u = mac.doFinal(saltBlock);
+            System.arraycopy(u, 0, derivedKey, 0, derivedKey.length);
+
+            for (int iteration = 1; iteration < 150000; iteration++) {
+                byte[] next = mac.doFinal(u);
+                java.util.Arrays.fill(u, (byte) 0);
+                u = next;
+
+                for (int i = 0; i < derivedKey.length; i++) {
+                    derivedKey[i] ^= u[i];
+                }
+            }
+
+            success = true;
+            return derivedKey;
+
+        } finally {
+            java.util.Arrays.fill(passwordBytes, (byte) 0);
+            java.util.Arrays.fill(saltBlock, (byte) 0);
+
+            if (u != null) {
+                java.util.Arrays.fill(u, (byte) 0);
+            }
+            if (!success) {
+                java.util.Arrays.fill(derivedKey, (byte) 0);
+            }
+        }
+    }
+
+    private String encryptNotesData(byte[] key, String plainText)
+            throws Exception {
+        byte[] iv = new byte[12];
+        new SecureRandom().nextBytes(iv);
+
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        SecretKeySpec secretKey = new SecretKeySpec(key, "AES");
+        GCMParameterSpec parameters = new GCMParameterSpec(128, iv);
+
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey, parameters);
+
+        byte[] plainBytes = null;
+        byte[] encrypted = null;
+
+        try {
+            plainBytes = plainText.getBytes(
+                java.nio.charset.StandardCharsets.UTF_8
+            );
+            encrypted = cipher.doFinal(plainBytes);
+
+            return Base64.encodeToString(iv, Base64.NO_WRAP) + ":"
+                + Base64.encodeToString(encrypted, Base64.NO_WRAP);
+        } finally {
+            if (plainBytes != null) {
+                java.util.Arrays.fill(plainBytes, (byte) 0);
+            }
+            if (encrypted != null) {
+                java.util.Arrays.fill(encrypted, (byte) 0);
+            }
+        }
+    }
+
+    private String decryptNotesData(byte[] key, String encryptedData)
+            throws Exception {
+        String[] parts = encryptedData.split(":", 2);
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("بيانات التشفير غير صالحة");
+        }
+
+        byte[] iv = null;
+        byte[] encrypted = null;
+        byte[] plainText = null;
+
+        try {
+            iv = Base64.decode(parts[0], Base64.NO_WRAP);
+            encrypted = Base64.decode(parts[1], Base64.NO_WRAP);
+
+            if (iv.length != 12 || encrypted.length < 16) {
+                throw new IllegalArgumentException("بيانات التشفير غير صالحة");
+            }
+
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            SecretKeySpec secretKey = new SecretKeySpec(key, "AES");
+            GCMParameterSpec parameters = new GCMParameterSpec(128, iv);
+
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, parameters);
+
+            plainText = cipher.doFinal(encrypted);
+
+            return new String(
+                plainText,
+                java.nio.charset.StandardCharsets.UTF_8
+            );
+
+        } finally {
+            if (plainText != null) {
+                java.util.Arrays.fill(plainText, (byte) 0);
+            }
+            if (encrypted != null) {
+                java.util.Arrays.fill(encrypted, (byte) 0);
+            }
+            if (iv != null) {
+                java.util.Arrays.fill(iv, (byte) 0);
+            }
+        }
+    }
+
+    private synchronized String encryptLockedNote(
+            String noteId, String plainText) throws Exception {
+
+        if (notesMasterKey == null || noteId == null
+                || noteId.isEmpty() || plainText == null) {
+            throw new IllegalStateException("الحماية غير مفعلة أو البيانات غير صالحة");
+        }
+
+        byte[] iv = null;
+        byte[] aad = null;
+        byte[] plainBytes = null;
+        byte[] encrypted = null;
+
+        try {
+            iv = new byte[12];
+            new SecureRandom().nextBytes(iv);
+
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            SecretKeySpec secretKey =
+                new SecretKeySpec(notesMasterKey, "AES");
+            GCMParameterSpec parameters = new GCMParameterSpec(128, iv);
+
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey, parameters);
+
+            aad = ("EMAD-NOTE-v1:" + noteId).getBytes(
+                java.nio.charset.StandardCharsets.UTF_8
+            );
+            cipher.updateAAD(aad);
+
+            plainBytes = plainText.getBytes(
+                java.nio.charset.StandardCharsets.UTF_8
+            );
+            encrypted = cipher.doFinal(plainBytes);
+
+            return Base64.encodeToString(iv, Base64.NO_WRAP) + ":"
+                + Base64.encodeToString(encrypted, Base64.NO_WRAP);
+
+        } finally {
+            if (plainBytes != null) {
+                java.util.Arrays.fill(plainBytes, (byte) 0);
+            }
+            if (encrypted != null) {
+                java.util.Arrays.fill(encrypted, (byte) 0);
+            }
+            if (iv != null) {
+                java.util.Arrays.fill(iv, (byte) 0);
+            }
+            if (aad != null) {
+                java.util.Arrays.fill(aad, (byte) 0);
+            }
+        }
+    }
+
+    private synchronized String decryptLockedNote(
+            String noteId, String encryptedData) throws Exception {
+
+        if (notesMasterKey == null || noteId == null
+                || noteId.isEmpty() || encryptedData == null) {
+            throw new IllegalStateException("الحماية غير مفعلة أو البيانات غير صالحة");
+        }
+
+        byte[] iv = null;
+        byte[] encrypted = null;
+        byte[] plainText = null;
+        byte[] aad = null;
+
+        try {
+            String[] parts = encryptedData.split(":", 2);
+            if (parts.length != 2) {
+                throw new IllegalArgumentException("بيانات الملاحظة غير صالحة");
+            }
+
+            iv = Base64.decode(parts[0], Base64.NO_WRAP);
+            encrypted = Base64.decode(parts[1], Base64.NO_WRAP);
+
+            if (iv.length != 12 || encrypted.length < 16) {
+                throw new IllegalArgumentException("بيانات التشفير غير صالحة");
+            }
+
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            SecretKeySpec secretKey =
+                new SecretKeySpec(notesMasterKey, "AES");
+            GCMParameterSpec parameters = new GCMParameterSpec(128, iv);
+
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, parameters);
+
+            aad = ("EMAD-NOTE-v1:" + noteId).getBytes(
+                java.nio.charset.StandardCharsets.UTF_8
+            );
+            cipher.updateAAD(aad);
+
+            plainText = cipher.doFinal(encrypted);
+
+            return new String(
+                plainText,
+                java.nio.charset.StandardCharsets.UTF_8
+            );
+
+        } finally {
+            if (plainText != null) {
+                java.util.Arrays.fill(plainText, (byte) 0);
+            }
+            if (encrypted != null) {
+                java.util.Arrays.fill(encrypted, (byte) 0);
+            }
+            if (iv != null) {
+                java.util.Arrays.fill(iv, (byte) 0);
+            }
+            if (aad != null) {
+                java.util.Arrays.fill(aad, (byte) 0);
+            }
+        }
+    }
 
     private void startGpsUpdates() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -485,6 +979,14 @@ public class MainActivity extends Activity {
     protected void onPause() {
         stopGpsUpdates();
         stopNoiseMeasurement();
+
+        synchronized (this) {
+            if (notesMasterKey != null) {
+                java.util.Arrays.fill(notesMasterKey, (byte) 0);
+                notesMasterKey = null;
+            }
+        }
+
         super.onPause();
     }
 
@@ -512,6 +1014,13 @@ public class MainActivity extends Activity {
             web.stopLoading();
             web.destroy();
             web = null;
+        }
+
+        synchronized (this) {
+            if (notesMasterKey != null) {
+                java.util.Arrays.fill(notesMasterKey, (byte) 0);
+                notesMasterKey = null;
+            }
         }
 
         super.onDestroy();

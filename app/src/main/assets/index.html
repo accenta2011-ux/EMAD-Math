@@ -378,6 +378,20 @@ body.dark .solar-card h3{color:#e6f2ff}
    <h2>الملاحظات</h2>
    <button class="btn" id="newNote">ملاحظة جديدة +</button>
   </div>
+  <div class="card" id="notesSecurityPanel">
+   <h3>حماية الملاحظات المقفلة</h3>
+   <label for="notesPin">رقم PIN (من 6 إلى 12 خانة)</label>
+   <input id="notesPin" type="password" minlength="6" maxlength="12" autocomplete="off" placeholder="أدخل رقم PIN">
+   <div id="notesPinConfirmWrap">
+    <label for="notesPinConfirm">تأكيد رقم PIN</label>
+    <input id="notesPinConfirm" type="password" minlength="6" maxlength="12" autocomplete="off" placeholder="أعد إدخال PIN">
+   </div>
+   <div class="btnrow">
+    <button class="btn" id="setupNotesPin">إعداد PIN</button>
+    <button class="btn secondary" id="unlockNotes">فتح الملاحظات المقفلة</button>
+   </div>
+   <p id="notesSecurityStatus" class="hint" role="status"></p>
+  </div>
   <input id="notesSearch" type="search" placeholder="ابحث في الملاحظات">
   <div id="notesList"></div>
   <div class="btnrow">
@@ -395,6 +409,10 @@ body.dark .solar-card h3{color:#e6f2ff}
   <input id="noteTitle" type="text" maxlength="120" placeholder="عنوان الملاحظة">
   <label for="noteContent">نص الملاحظة</label>
   <textarea id="noteContent" rows="9" placeholder="اكتب ملاحظتك هنا..."></textarea>
+  <label>
+   <input id="noteLocked" type="checkbox">
+   قفل هذه الملاحظة برقم PIN
+  </label>
   <div class="btnrow">
    <button class="btn" id="saveNote">حفظ الملاحظة</button>
    <button class="btn secondary" id="cancelNote">إلغاء</button>
@@ -1149,7 +1167,7 @@ function renderTrash(){
   ? deletedNotes.map((note,index)=>`
    <div class="history-item">
     <span>
-     <b>${escapeHtml(note.title||'ملاحظة بدون عنوان')}</b><br>
+     <b>${note.locked?'ملاحظة مقفلة':escapeHtml(note.title||'ملاحظة بدون عنوان')}</b><br>
      <small>${escapeHtml(note.date||'')}</small>
     </span>
     <div class="btnrow">
@@ -1165,13 +1183,13 @@ function renderNotes(){
  const query=$('notesSearch').value.trim().toLocaleLowerCase();
  const filtered=notes
   .map((note,index)=>({note,index}))
-  .filter(({note})=>(String(note.title)+' '+String(note.content)).toLocaleLowerCase().includes(query));
+  .filter(({note})=>(!note.locked&&(String(note.title)+' '+String(note.content)).toLocaleLowerCase().includes(query))||(note.locked&&!query));
 
  list.innerHTML=filtered.length
   ? filtered.map(({note,index})=>`
    <div class="history-item">
     <span>
-     <b>${escapeHtml(note.title||'ملاحظة بدون عنوان')}</b><br>
+     <b>${note.locked?'ملاحظة مقفلة':escapeHtml(note.title||'ملاحظة بدون عنوان')}</b><br>
      <small>${escapeHtml(note.date||'')}</small>
     </span>
     <div class="btnrow">
@@ -1190,6 +1208,7 @@ function newNote(){
  $('noteEditorTitle').textContent='ملاحظة جديدة';
  $('noteTitle').value='';
  $('noteContent').value='';
+ $('noteLocked').checked=false;
  $('noteEditor').classList.remove('hidden');
  $('noteTitle').focus();
 }
@@ -1198,10 +1217,25 @@ window.editNote=function(index){
  const note=notes[index];
  if(!note)return;
 
+ let plainNote=note;
+
+ if(note.locked){
+  try{
+   if(!window.AndroidGPS)throw new Error('الجسر غير متاح');
+   const decrypted=AndroidGPS.decryptNote(note.id,note.encryptedData);
+   if(!decrypted)throw new Error('تعذر فك التشفير');
+   plainNote=JSON.parse(decrypted);
+  }catch(e){
+   alert('تعذر فتح الملاحظة. تحقق من PIN وافتح جلسة الحماية أولاً.');
+   return;
+  }
+ }
+
  editingNoteIndex=index;
  $('noteEditorTitle').textContent='تعديل الملاحظة';
- $('noteTitle').value=note.title||'';
- $('noteContent').value=note.content||'';
+ $('noteTitle').value=plainNote.title||'';
+ $('noteContent').value=plainNote.content||'';
+ $('noteLocked').checked=!!note.locked;
  $('noteEditor').classList.remove('hidden');
  $('noteTitle').focus();
 };
@@ -1212,6 +1246,9 @@ window.deleteNote=function(index){
  if(index<0||index>=notes.length)return;
 
  if(editingNoteIndex===index){
+  $('noteTitle').value='';
+  $('noteContent').value='';
+  $('noteLocked').checked=false;
   $('noteEditor').classList.add('hidden');
   editingNoteIndex=-1;
  }
@@ -1263,22 +1300,67 @@ function saveNote(){
  }
 
  const now=new Date().toLocaleString();
+ if(editingNoteIndex>=0&&!notes[editingNoteIndex]){
+  alert('تعذر العثور على الملاحظة المراد تعديلها. أعد فتحها من القائمة.');
+  editingNoteIndex=-1;
+  return;
+ }
 
- if(editingNoteIndex>=0&&notes[editingNoteIndex]){
-  notes[editingNoteIndex].title=title;
-  notes[editingNoteIndex].content=content;
-  notes[editingNoteIndex].date=now;
+ const existing=editingNoteIndex>=0?notes[editingNoteIndex]:null;
+ const id=existing?existing.id:Date.now().toString();
+ const shouldLock=$('noteLocked').checked;
+
+ if(existing&&existing.locked&&!shouldLock){
+  alert('لا يمكن إزالة قفل الملاحظة بهذه الطريقة. أبقِ خيار القفل مفعّلاً لحماية محتواها.');
+  $('noteLocked').checked=true;
+  return;
+ }
+
+ let updatedNote={
+  id,
+  title,
+  content,
+  date:now
+ };
+
+ if(shouldLock){
+  try{
+   if(!window.AndroidGPS)throw new Error('الجسر غير متاح');
+   if(typeof AndroidGPS.isNotesSessionUnlocked!=='function' ||
+      !AndroidGPS.isNotesSessionUnlocked()){
+    throw new Error('جلسة الحماية غير مفتوحة');
+   }
+
+   const encryptedData=AndroidGPS.encryptNote(
+    id,
+    JSON.stringify(updatedNote)
+   );
+
+   if(!encryptedData)throw new Error('تعذر التشفير');
+
+   updatedNote={
+    id,
+    locked:true,
+    encryptedData,
+    date:now
+   };
+  }catch(e){
+   alert('تعذر تشفير الملاحظة. تحقق من إعداد PIN وفتح جلسة الحماية.');
+   return;
+  }
+ }
+
+ if(existing){
+  notes[editingNoteIndex]=updatedNote;
  }else{
-  notes.unshift({
-   id:Date.now().toString(),
-   title,
-   content,
-   date:now
-  });
+  notes.unshift(updatedNote);
  }
 
  saveNotes();
  renderNotes();
+ $('noteTitle').value='';
+ $('noteContent').value='';
+ $('noteLocked').checked=false;
  $('noteEditor').classList.add('hidden');
  editingNoteIndex=-1;
 }
@@ -1291,11 +1373,122 @@ $('showTrash').onclick=()=>{
 };
 $('saveNote').onclick=saveNote;
 $('cancelNote').onclick=()=>{
+ $('noteTitle').value='';
+ $('noteContent').value='';
+ $('noteLocked').checked=false;
  $('noteEditor').classList.add('hidden');
  editingNoteIndex=-1;
 };
 $('notesSearch').addEventListener('input',renderNotes);
 renderNotes();
+
+
+function updateNotesPinUI(){
+ const status=$('notesSecurityStatus');
+
+ try{
+  if(!window.AndroidGPS ||
+     typeof AndroidGPS.isNotesPinConfigured!=='function' ||
+     typeof AndroidGPS.isNotesSessionUnlocked!=='function'){
+   status.textContent='خدمة حماية الملاحظات غير متاحة.';
+   return;
+  }
+
+  const configured=AndroidGPS.isNotesPinConfigured();
+  const unlocked=AndroidGPS.isNotesSessionUnlocked();
+
+  $('setupNotesPin').classList.toggle('hidden',configured);
+  $('notesPinConfirmWrap').classList.toggle('hidden',configured);
+
+  if(!configured){
+   status.textContent='لم يتم إعداد PIN لحماية الملاحظات.';
+  }else if(unlocked){
+   status.textContent='جلسة حماية الملاحظات مفتوحة.';
+  }else{
+   status.textContent='انتهت جلسة الحماية أو لم تُفتح بعد. أدخل PIN مجدداً.';
+  }
+ }catch(e){
+  status.textContent='تعذر التحقق من حالة حماية الملاحظات.';
+ }
+}
+
+$('setupNotesPin').onclick=()=>{
+ const pin=$('notesPin').value;
+ const confirmPin=$('notesPinConfirm').value;
+ const status=$('notesSecurityStatus');
+
+ if(!/^\d{6,12}$/.test(pin)){
+  status.textContent='أدخل PIN رقمياً من 6 إلى 12 رقماً.';
+  $('notesPin').value='';
+  $('notesPinConfirm').value='';
+  return;
+ }
+ if(pin!==confirmPin){
+  status.textContent='رقما PIN غير متطابقين.';
+  $('notesPin').value='';
+  $('notesPinConfirm').value='';
+  return;
+ }
+ try{
+  if(!window.AndroidGPS)throw new Error('الجسر غير متاح');
+  const ok=AndroidGPS.setupNotesPin(pin);
+  status.textContent=ok
+   ? 'تم إعداد PIN بنجاح. لم يتم قفل أي ملاحظة بعد.'
+   : 'تعذر إعداد PIN. قد تكون الحماية معدّة مسبقاً.';
+ }catch(e){
+  status.textContent='تعذر الاتصال بخدمة الحماية.';
+ }
+ $('notesPin').value='';
+ $('notesPinConfirm').value='';
+ updateNotesPinUI();
+};
+
+$('unlockNotes').onclick=()=>{
+ const pin=$('notesPin').value;
+ const status=$('notesSecurityStatus');
+
+ if(!/^\d{6,12}$/.test(pin)){
+  status.textContent='أدخل PIN رقمياً من 6 إلى 12 رقماً.';
+  $('notesPin').value='';
+  $('notesPinConfirm').value='';
+  return;
+ }
+ try{
+  if(!window.AndroidGPS)throw new Error('الجسر غير متاح');
+  const ok=AndroidGPS.unlockNotes(pin);
+  status.textContent=ok
+   ? 'تم فتح جلسة الحماية بنجاح.'
+   : 'PIN غير صحيح أو لم يتم إعداد الحماية.';
+  if(ok)updateNotesPinUI();
+ }catch(e){
+  status.textContent='تعذر الاتصال بخدمة الحماية.';
+ }
+ $('notesPin').value='';
+ $('notesPinConfirm').value='';
+};
+
+updateNotesPinUI();
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){
+  if(
+   editingNoteIndex>=0 &&
+   notes[editingNoteIndex] &&
+   notes[editingNoteIndex].locked
+  ){
+   $('noteTitle').value='';
+   $('noteContent').value='';
+   $('noteLocked').checked=false;
+   $('noteEditor').classList.add('hidden');
+   editingNoteIndex=-1;
+  }
+  return;
+ }
+
+ if(document.visibilityState==='visible'){
+  updateNotesPinUI();
+ }
+});
 
 function resetAge(){
  $('ageBirthDate').value='';
