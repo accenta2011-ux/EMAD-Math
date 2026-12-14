@@ -102,6 +102,329 @@ body.dark .solar-card h3{color:#e6f2ff}
   <div class="result" id="conversionResult">1</div>
   <p class="hint" data-i="offline">تتم الحسابات على جهازك ولا تحتاج إلى إنترنت.</p>
  </div>
+
+ <div class="card" id="petroleumCard">
+  <h2>الحسابات النفطية | Petroleum Calculations</h2>
+  <h3>محيط الأنبوب | Pipe Circumference</h3>
+  <label>قطر الأنبوب | Pipe Diameter</label>
+  <input id="pipeDiameter" type="number" min="0" step="any" placeholder="أدخل القطر">
+  <label>وحدة القطر | Diameter Unit</label>
+  <select id="pipeDiameterUnit">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <div class="result" id="pipeCircumferenceResult">أدخل القطر لحساب المحيط</div>
+  <h3>إيجاد قطر الأنبوب من المحيط | Pipe Diameter from Circumference</h3>
+  <label>محيط الأنبوب | Pipe Circumference</label>
+  <input id="pipeGivenCircumference" type="number" min="0" step="any" placeholder="أدخل المحيط">
+  <label>وحدة المحيط | Circumference Unit</label>
+  <select id="pipeCircumferenceUnit">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <div class="result" id="pipeDiameterResult">أدخل المحيط لحساب القطر</div>
+  <h3>مساحة مقطع الأنبوب | Pipe Cross-sectional Area</h3>
+  <label>نوع القطر | Diameter Type</label>
+  <select id="pipeAreaDiameterType">
+   <option value="ID">القطر الداخلي ID</option>
+   <option value="OD">القطر الخارجي OD</option>
+  </select>
+  <label>القطر | Diameter</label>
+  <input id="pipeAreaDiameter" type="number" min="0" step="any" placeholder="أدخل القطر">
+  <label>وحدة القطر | Diameter Unit</label>
+  <select id="pipeAreaDiameterUnit">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <div class="result" id="pipeAreaResult">أدخل القطر لحساب المساحة</div>
+
+  <h3>حجم السائل داخل الأنبوب | Pipe Internal Volume</h3>
+  <label>القطر الداخلي ID | Internal Diameter</label>
+  <input id="pipeVolumeDiameter" type="number" min="0" step="any" placeholder="أدخل القطر الداخلي">
+  <label>وحدة القطر | Diameter Unit</label>
+  <select id="pipeVolumeDiameterUnit">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <label>طول الأنبوب | Pipe Length</label>
+  <input id="pipeVolumeLength" type="number" min="0" step="any" placeholder="أدخل طول الأنبوب">
+  <label>وحدة الطول | Length Unit</label>
+  <select id="pipeVolumeLengthUnit">
+   <option value="m">m - متر</option>
+   <option value="ft">ft - قدم</option>
+  </select>
+  <div class="result" id="pipeVolumeResult">أدخل القطر الداخلي والطول لحساب الحجم</div>
+
+  <h3>مساحة مادة جدار الأنبوب | Pipe Wall Cross-sectional Area</h3>
+  <label>القطر الخارجي OD | Outer Diameter</label>
+  <input id="pipeWallOD" type="number" min="0" step="any" placeholder="أدخل القطر الخارجي">
+  <label>القطر الداخلي ID | Inner Diameter</label>
+  <input id="pipeWallID" type="number" min="0" step="any" placeholder="أدخل القطر الداخلي">
+  <label>وحدة الأقطار | Diameter Unit</label>
+  <select id="pipeWallUnit">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <div class="result" id="pipeWallResult">أدخل القطرين لحساب مساحة مادة الجدار</div>
+  <div class="result" id="pipeWallThicknessResult">أدخل القطرين لحساب سماكة الجدار</div>
+
+  <h3>سرعة جريان السائل داخل الأنبوب | Flow Velocity</h3>
+  <label>معدل التدفق | Flow Rate</label>
+  <input id="pipeFlowRate" type="number" min="0" step="any" placeholder="أدخل معدل التدفق">
+  <label>وحدة التدفق | Flow Rate Unit</label>
+  <select id="pipeFlowRateUnit">
+   <option value="L/s">L/s - لتر/ثانية</option>
+   <option value="L/min">L/min - لتر/دقيقة</option>
+   <option value="m3/h">m³/h - متر مكعب/ساعة</option>
+  </select>
+  <label>القطر الداخلي ID | Internal Diameter</label>
+  <input id="pipeFlowDiameter" type="number" min="0" step="any" placeholder="أدخل القطر الداخلي">
+  <label>وحدة القطر | Diameter Unit</label>
+  <select id="pipeFlowDiameterUnit">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <div class="result" id="pipeFlowResult">أدخل معدل التدفق والقطر الداخلي لحساب السرعة</div>
+
+
+  <h3>الوزن النظري للأنبوب | Theoretical Pipe Weight</h3>
+  <label>القطر الخارجي OD | Outside Diameter</label>
+  <input id="pipeWeightOD" type="number" min="0" step="any" placeholder="أدخل القطر الخارجي">
+  <label>القطر الداخلي ID | Inside Diameter</label>
+  <input id="pipeWeightID" type="number" min="0" step="any" placeholder="أدخل القطر الداخلي">
+  <label>وحدة الأقطار | Diameter Unit</label>
+  <select id="pipeWeightDiameterUnit">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <label>كثافة المادة | Material Density (kg/m³)</label>
+  <input id="pipeWeightDensity" type="number" min="0" step="any" value="7850">
+  <div class="result" id="pipeWeightResult">أدخل القطرين والكثافة لحساب الوزن النظري</div>
+
+  <h3>حجم معدن الأنبوب | Pipe Metal Volume</h3>
+  <label>القطر الخارجي OD</label>
+  <input id="pipeMetalOD" type="number" min="0" step="any" placeholder="أدخل OD">
+  <label>القطر الداخلي ID</label>
+  <input id="pipeMetalID" type="number" min="0" step="any" placeholder="أدخل ID">
+  <label>وحدة الأقطار</label>
+  <select id="pipeMetalDiameterUnit">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <label>طول الأنبوب | Pipe Length</label>
+  <input id="pipeMetalLength" type="number" min="0" step="any" placeholder="أدخل الطول">
+  <label>وحدة الطول | Length Unit</label>
+  <select id="pipeMetalLengthUnit">
+   <option value="m">m - متر</option>
+   <option value="ft">ft - قدم</option>
+  </select>
+  <div class="result" id="pipeMetalResult">أدخل الأقطار والطول لحساب حجم المعدن</div>
+
+  <h3>تحويل أقطار الأنابيب | Pipe Diameter Converter</h3>
+  <label>القطر | Diameter</label>
+  <input id="pipeConvertValue" type="number" min="0" step="any" placeholder="أدخل القطر">
+  <label>من وحدة | From Unit</label>
+  <select id="pipeDiameterFrom">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <label>إلى وحدة | To Unit</label>
+  <select id="pipeDiameterTo">
+   <option value="inch">inch - إنش</option>
+   <option value="mm">mm - مليمتر</option>
+   <option value="m">m - متر</option>
+  </select>
+  <div class="result" id="pipeConvertResult">أدخل القطر لإجراء التحويل</div>
+
+  <h3>السعة الداخلية للأنبوب | Pipe Capacity</h3>
+  <label>القطر الداخلي ID</label>
+  <input id="pipeCapacityID" type="number" min="0" step="any" placeholder="أدخل القطر الداخلي">
+  <label>وحدة القطر</label>
+  <select id="pipeCapacityDiameterUnit">
+   <option value="mm">mm - مليمتر</option>
+   <option value="inch">inch - إنش</option>
+   <option value="m">m - متر</option>
+  </select>
+  <label>طول الأنبوب | Pipe Length</label>
+  <input id="pipeCapacityLength" type="number" min="0" step="any" placeholder="أدخل الطول">
+  <label>وحدة الطول</label>
+  <select id="pipeCapacityLengthUnit">
+   <option value="m">m - متر</option>
+   <option value="ft">ft - قدم</option>
+  </select>
+  <div class="result" id="pipeCapacityResult">أدخل القطر الداخلي والطول لحساب السعة</div>
+
+  <h3>السعة الحلقية | Annular Capacity</h3>
+  <label>القطر الداخلي للغلاف ID (mm)</label>
+  <input id="annularCasingID" type="number" min="0" step="any" placeholder="أدخل قطر الغلاف الداخلي">
+  <label>القطر الخارجي للأنبوب OD (mm)</label>
+  <input id="annularPipeOD" type="number" min="0" step="any" placeholder="أدخل قطر الأنبوب الخارجي">
+  <label>الطول | Length</label>
+  <input id="annularLength" type="number" min="0" step="any" placeholder="أدخل الطول">
+  <label>وحدة الطول</label>
+  <select id="annularLengthUnit">
+   <option value="m">m - متر</option>
+   <option value="ft">ft - قدم</option>
+  </select>
+  <div class="result" id="annularResult">أدخل الأقطار والطول لحساب السعة الحلقية</div>
+
+
+
+  <h3>تحويل معدل الإنتاج النفطي | Oil Production Rate Conversion</h3>
+  <label>معدل الإنتاج | Production Rate</label>
+  <input id="oilRateValue" type="number" min="0" step="any" placeholder="أدخل معدل الإنتاج">
+  <label>من وحدة</label>
+  <select id="oilRateFrom">
+   <option value="bpd">bbl/day - برميل/يوم</option>
+   <option value="m3d">m³/day - متر مكعب/يوم</option>
+   <option value="lps">L/s - لتر/ثانية</option>
+   <option value="lpm">L/min - لتر/دقيقة</option>
+  </select>
+  <label>إلى وحدة</label>
+  <select id="oilRateTo">
+   <option value="m3d">m³/day - متر مكعب/يوم</option>
+   <option value="bpd">bbl/day - برميل/يوم</option>
+   <option value="lps">L/s - لتر/ثانية</option>
+   <option value="lpm">L/min - لتر/دقيقة</option>
+  </select>
+  <div class="result" id="oilRateResult">أدخل معدل الإنتاج لاختيار التحويل</div>
+
+  <h3>معدل تدفق النفط | Oil Flow Rate</h3>
+  <label>حجم النفط المنتج | Produced Oil Volume</label>
+  <input id="oilFlowVolume" type="number" min="0" step="any" placeholder="أدخل حجم النفط المنتج">
+  <label>وحدة الحجم | Volume Unit</label>
+  <select id="oilFlowVolumeUnit">
+   <option value="m3">m³</option>
+   <option value="bbl">bbl</option>
+   <option value="L">L</option>
+  </select>
+  <label>زمن الإنتاج | Production Time (hours)</label>
+  <input id="oilFlowTime" type="number" min="0" step="any" placeholder="أدخل الزمن بالساعات">
+  <div class="result" id="oilFlowResult">أدخل حجم النفط والزمن لحساب معدل التدفق</div>
+
+  <h3>كثافة النفط | Oil Density Calculator</h3>
+  <label>الكتلة | Mass (kg)</label>
+  <input id="oilDensityMass" type="number" min="0" step="any" placeholder="أدخل الكتلة بالكيلوغرام">
+  <label>الحجم | Volume (m³)</label>
+  <input id="oilDensityVolume" type="number" min="0" step="any" placeholder="أدخل الحجم بالمتر المكعب">
+  <div class="result" id="oilDensityResult">أدخل الكتلة والحجم لحساب الكثافة</div>\n
+  <h3>الكثافة النوعية ودرجة API للنفط | Oil API Gravity Calculator</h3>
+  <label>طريقة الحساب | Calculation Mode</label>
+  <select id="oilApiMode">
+    <option value="sg">الكثافة النوعية إلى API</option>
+    <option value="api">API إلى الكثافة النوعية</option>
+  </select>
+  <label>القيمة | Value</label>
+  <input id="oilApiValue" type="number" step="any" placeholder="أدخل القيمة">
+  <div class="result" id="oilApiResult">أدخل القيمة لإجراء التحويل</div>\n
+  <h3>لزوجة النفط | Oil Viscosity Calculator</h3>
+  <label>طريقة الحساب | Calculation Mode</label>
+  <select id="oilViscosityMode">
+    <option value="dynamic">من اللزوجة الديناميكية إلى الحركية</option>
+    <option value="kinematic">من اللزوجة الحركية إلى الديناميكية</option>
+  </select>
+  <label>قيمة اللزوجة | Viscosity</label>
+  <input id="oilViscosityValue" type="number" min="0" step="any" placeholder="أدخل قيمة اللزوجة">
+  <label>كثافة النفط | Density (kg/m³)</label>
+  <input id="oilViscosityDensity" type="number" min="0" step="any" placeholder="أدخل كثافة النفط">
+  <div class="result" id="oilViscosityResult">أدخل اللزوجة والكثافة لحساب التحويل</div>
+
+  <h3>كمية النفط داخل الأنبوب | Oil in Pipeline Volume</h3>
+  <label>طول الأنبوب | Pipeline Length (km)</label>
+  <input id="oilPipelineLength" type="number" min="0" step="any" placeholder="أدخل طول الأنبوب بالكيلومتر">
+  <label>القطر الداخلي للأنبوب | Internal Diameter (inch)</label>
+  <input id="oilPipelineDiameter" type="number" min="0" step="any" placeholder="أدخل القطر بالإنج">
+  <div class="result" id="oilPipelineResult">أدخل طول الأنبوب وقطره لحساب كمية النفط</div>
+
+
+
+
+
+
+
+  <h3>ضغط عمود النفط داخل الخزان | Tank Oil Hydrostatic Pressure</h3>
+  <label>ارتفاع النفط | Oil Height (m)</label>
+  <input id="tankOilHeight" type="number" min="0" step="any" placeholder="أدخل ارتفاع النفط بالمتر">
+  <label>كثافة النفط | Oil Density (kg/m³)</label>
+  <input id="tankOilDensity" type="number" min="0" step="any" placeholder="أدخل كثافة النفط">
+  <div class="result" id="tankOilPressureResult">أدخل ارتفاع النفط وكثافته لحساب الضغط</div>
+
+
+
+  <h3>حجم الخزان الأسطواني الرأسي | Vertical Cylindrical Tank Volume</h3>
+  <label>قطر الخزان الداخلي | Tank Diameter (m)</label>
+  <input id="verticalTankDiameter" type="number" min="0" step="any" placeholder="أدخل قطر الخزان بالمتر">
+  <label>ارتفاع مستوى النفط | Oil Level Height (m)</label>
+  <input id="verticalTankHeight" type="number" min="0" step="any" placeholder="أدخل ارتفاع النفط بالمتر">
+  <div class="result" id="verticalTankResult">أدخل قطر الخزان وارتفاع النفط لحساب الحجم</div>
+
+
+
+  <h3>حجم الخزان الأسطواني الأفقي | Horizontal Cylindrical Tank Volume</h3>
+  <label>القطر الداخلي للخزان | Tank Diameter (m)</label>
+  <input id="horizontalTankDiameter" type="number" min="0" step="any" placeholder="أدخل قطر الخزان بالمتر">
+  <label>طول الخزان | Tank Length (m)</label>
+  <input id="horizontalTankLength" type="number" min="0" step="any" placeholder="أدخل طول الخزان بالمتر">
+  <label>ارتفاع مستوى النفط من القاع | Oil Level Height (m)</label>
+  <input id="horizontalTankHeight" type="number" min="0" step="any" placeholder="أدخل ارتفاع النفط بالمتر">
+  <div class="result" id="horizontalTankResult">أدخل أبعاد الخزان ومستوى النفط لحساب الحجم</div>
+
+
+
+  <h3>نسبة امتلاء الخزان | Tank Fill Percentage</h3>
+  <label>حجم النفط الحالي | Current Oil Volume (m³)</label>
+  <input id="tankFillCurrent" type="number" min="0" step="any" placeholder="أدخل حجم النفط الحالي">
+  <label>السعة الكلية للخزان | Total Tank Capacity (m³)</label>
+  <input id="tankFillCapacity" type="number" min="0" step="any" placeholder="أدخل السعة الكلية للخزان">
+  <div class="result" id="tankFillResult">أدخل حجم النفط والسعة الكلية لحساب نسبة الامتلاء</div>
+
+
+
+  <h3>حجم الخزان المخروطي | Conical Tank Volume</h3>
+  <label>نصف قطر القاعدة | Base Radius (m)</label>
+  <input id="conicalTankRadius" type="number" min="0" step="any" placeholder="أدخل نصف قطر القاعدة بالمتر">
+  <label>ارتفاع السائل | Liquid Height (m)</label>
+  <input id="conicalTankHeight" type="number" min="0" step="any" placeholder="أدخل ارتفاع السائل بالمتر">
+  <div class="result" id="conicalTankResult">أدخل نصف القطر والارتفاع لحساب الحجم</div>
+
+
+
+  <h3>السعة التشغيلية للخزان | Tank Working Capacity</h3>
+  <label>السعة الكلية للخزان | Total Tank Capacity (m³)</label>
+  <input id="workingTankTotal" type="number" min="0" step="any" placeholder="أدخل السعة الكلية">
+  <label>المساحة الاحتياطية | Freeboard Allowance (m³)</label>
+  <input id="workingTankReserve" type="number" min="0" step="any" placeholder="أدخل الحجم الاحتياطي">
+  <div class="result" id="workingTankResult">أدخل السعة الكلية والحجم الاحتياطي لحساب السعة التشغيلية</div>
+
+
+
+  <h3>زمن تفريغ الخزان | Tank Emptying Time</h3>
+  <label>حجم السائل المراد تفريغه | Liquid Volume (m³)</label>
+  <input id="tankEmptyVolume" type="number" min="0" step="any" placeholder="أدخل حجم السائل بالمتر المكعب">
+  <label>معدل الضخ | Pumping Rate (m³/h)</label>
+  <input id="tankEmptyRate" type="number" min="0" step="any" placeholder="أدخل معدل الضخ بالمتر المكعب/ساعة">
+  <div class="result" id="tankEmptyResult">أدخل حجم السائل ومعدل الضخ لحساب زمن التفريغ</div>
+
+  <h3>زمن ملء الخزان | Tank Filling Time</h3>
+  <label>حجم السائل المطلوب ملؤه | Fill Volume (m³)</label>
+  <input id="tankFillTimeVolume" type="number" min="0" step="any" placeholder="أدخل حجم السائل بالمتر المكعب">
+  <label>معدل الضخ | Pumping Rate (m³/h)</label>
+  <input id="tankFillTimeRate" type="number" min="0" step="any" placeholder="أدخل معدل الضخ بالمتر المكعب/ساعة">
+  <div class="result" id="tankFillTimeResult">أدخل حجم السائل ومعدل الضخ لحساب زمن الملء</div>
+
+
+
+
+ </div>
 </section>
 
 <section id="calc" class="hidden">
@@ -464,6 +787,719 @@ function fillCategories(){let old=$('category').value;$('category').innerHTML=''
 function fillUnits(){let c=$('category').value,names=c==='temperature'?['Celsius','Fahrenheit','Kelvin']:c==='angle'?['Degree','Radian','Gradian']:Object.keys(units[c]);$('from').innerHTML='';$('to').innerHTML='';names.forEach(n=>{$('from').add(new Option(n,n));$('to').add(new Option(n,n))});$('to').selectedIndex=Math.min(1,names.length-1);convert()}
 function fmt(n){if(!Number.isFinite(n))return 'Undefined';return Number(n.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10})}
 function convert(){let c=$('category').value,a=Number($('amount').value),f=$('from').value,t=$('to').value;if(!Number.isFinite(a)){$('conversionResult').textContent='Enter a valid value';return}let v;if(c==='temperature'){let x=f==='Celsius'?a:f==='Fahrenheit'?(a-32)*5/9:a-273.15;v=t==='Celsius'?x:t==='Fahrenheit'?x*9/5+32:x+273.15}else if(c==='angle'){let factor={Degree:Math.PI/180,Radian:1,Gradian:Math.PI/200};v=a*factor[f]/factor[t]}else v=a*units[c][f]/units[c][t];let out=fmt(v)+' '+t;$('conversionResult').textContent=out;lastConversion=`${a} ${f} = ${out}`}
+
+function calculatePipeCircumference(){
+ const diameter=Number($('pipeDiameter').value);
+ const unit=$('pipeDiameterUnit').value;
+ const result=$('pipeCircumferenceResult');
+
+ if(!Number.isFinite(diameter)||diameter<=0){
+  result.textContent='أدخل قطراً صحيحاً أكبر من صفر';
+  return;
+ }
+
+ const diameterInMeters=unit==='mm'?diameter/1000:
+  unit==='inch'?diameter*0.0254:diameter;
+
+ const circumference=Math.PI*diameterInMeters;
+ result.textContent='محيط الأنبوب: '+fmt(circumference)+' m | '+
+  fmt(circumference*1000)+' mm | '+fmt(circumference/0.0254)+' inch';
+}
+
+
+function calculatePipeDiameter(){
+ const circumference=Number($('pipeGivenCircumference').value);
+ const unit=$('pipeCircumferenceUnit').value;
+ const result=$('pipeDiameterResult');
+
+ if(!Number.isFinite(circumference)||circumference<=0){
+  result.textContent='أدخل محيطاً صحيحاً أكبر من صفر';
+  return;
+ }
+
+ const circumferenceInMeters=unit==='mm'?circumference/1000:
+  unit==='inch'?circumference*0.0254:circumference;
+
+ const diameter=circumferenceInMeters/Math.PI;
+ result.textContent='قطر الأنبوب: '+fmt(diameter)+' m | '+
+  fmt(diameter*1000)+' mm | '+fmt(diameter/0.0254)+' inch';
+}
+
+
+function calculatePipeArea(){
+ const diameter=Number($('pipeAreaDiameter').value);
+ const unit=$('pipeAreaDiameterUnit').value;
+ const type=$('pipeAreaDiameterType').value;
+ const result=$('pipeAreaResult');
+
+ if(!Number.isFinite(diameter)||diameter<=0){
+  result.textContent='أدخل قطراً صحيحاً أكبر من صفر';
+  return;
+ }
+
+ const diameterInMeters=unit==='mm'?diameter/1000:
+  unit==='inch'?diameter*0.0254:diameter;
+
+ const area=Math.PI*Math.pow(diameterInMeters/2,2);
+ result.textContent='مساحة المقطع ('+type+'): '+
+  fmt(area*1000000)+' mm² | '+
+  fmt(area*10000)+' cm² | '+
+  fmt(area)+' m²';
+}
+
+$('pipeAreaDiameter').addEventListener('input',calculatePipeArea);
+$('pipeAreaDiameterUnit').addEventListener('change',calculatePipeArea);
+$('pipeAreaDiameterType').addEventListener('change',calculatePipeArea);
+
+function calculatePipeVolume(){
+ const diameter=Number($('pipeVolumeDiameter').value);
+ const diameterUnit=$('pipeVolumeDiameterUnit').value;
+ const length=Number($('pipeVolumeLength').value);
+ const lengthUnit=$('pipeVolumeLengthUnit').value;
+ const result=$('pipeVolumeResult');
+
+ if(!Number.isFinite(diameter)||diameter<=0||
+    !Number.isFinite(length)||length<=0){
+  result.textContent='أدخل قطراً داخلياً وطولاً صحيحين أكبر من صفر';
+  return;
+ }
+
+ const diameterInMeters=diameterUnit==='mm'?diameter/1000:
+  diameterUnit==='inch'?diameter*0.0254:diameter;
+ const lengthInMeters=lengthUnit==='ft'?length*0.3048:length;
+ const volume=Math.PI*Math.pow(diameterInMeters/2,2)*lengthInMeters;
+
+ result.textContent='الحجم الداخلي: '+
+  fmt(volume*1000)+' L | '+
+  fmt(volume)+' m³ | '+
+  fmt(volume/0.158987294928)+' bbl';
+}
+
+$('pipeVolumeDiameter').addEventListener('input',calculatePipeVolume);
+$('pipeVolumeDiameterUnit').addEventListener('change',calculatePipeVolume);
+$('pipeVolumeLength').addEventListener('input',calculatePipeVolume);
+$('pipeVolumeLengthUnit').addEventListener('change',calculatePipeVolume);
+
+function calculatePipeWallArea(){
+ const od=Number($('pipeWallOD').value);
+ const id=Number($('pipeWallID').value);
+ const unit=$('pipeWallUnit').value;
+ const result=$('pipeWallResult');
+
+ if(!Number.isFinite(od)||!Number.isFinite(id)||
+    od<=0||id<=0||od<=id){
+  result.textContent='يجب أن يكون القطران أكبر من صفر والقطر الخارجي أكبر من الداخلي';
+  return;
+ }
+
+ const factor=unit==='mm'?0.001:unit==='inch'?0.0254:1;
+ const outerDiameter=od*factor;
+ const innerDiameter=id*factor;
+ const area=Math.PI/4*(outerDiameter**2-innerDiameter**2);
+
+ result.textContent='مساحة مادة الجدار: '+
+  fmt(area*1000000)+' mm² | '+
+  fmt(area*10000)+' cm² | '+
+  fmt(area)+' m²';
+}
+
+$('pipeWallOD').addEventListener('input',calculatePipeWallArea);
+$('pipeWallID').addEventListener('input',calculatePipeWallArea);
+$('pipeWallUnit').addEventListener('change',calculatePipeWallArea);
+
+function calculatePipeWallThickness(){
+ const od=Number($('pipeWallOD').value);
+ const id=Number($('pipeWallID').value);
+ const unit=$('pipeWallUnit').value;
+ const result=$('pipeWallThicknessResult');
+
+ if(!Number.isFinite(od)||!Number.isFinite(id)||
+    od<=0||id<=0||od<=id){
+  result.textContent='أدخل قطرين صحيحين، ويجب أن يكون OD أكبر من ID';
+  return;
+ }
+
+ const thickness=(od-id)/2;
+ const factor=unit==='mm'?1:unit==='inch'?25.4:1000;
+
+ result.textContent='سماكة الجدار: '+
+  fmt(thickness*factor)+' '+
+  (unit==='mm'?'mm':unit==='inch'?'inch':'m');
+}
+
+$('pipeWallOD').addEventListener('input',calculatePipeWallThickness);
+$('pipeWallID').addEventListener('input',calculatePipeWallThickness);
+$('pipeWallUnit').addEventListener('change',calculatePipeWallThickness);
+
+
+
+function calculatePipeWeight(){
+ const od=Number($('pipeWeightOD').value);
+ const id=Number($('pipeWeightID').value);
+ const density=Number($('pipeWeightDensity').value);
+ const unit=$('pipeWeightDiameterUnit').value;
+ const result=$('pipeWeightResult');
+
+ if(!Number.isFinite(od)||!Number.isFinite(id)||
+    !Number.isFinite(density)||od<=0||id<=0||
+    density<=0||od<=id){
+  result.textContent='أدخل قيماً صحيحة، ويجب أن يكون OD أكبر من ID والكثافة أكبر من صفر';
+  return;
+ }
+
+ const factor=unit==='mm'?0.001:unit==='inch'?0.0254:1;
+ const outer=od*factor;
+ const inner=id*factor;
+ const metalArea=Math.PI/4*(outer*outer-inner*inner);
+ const weightPerMeter=metalArea*density;
+
+ result.textContent='الوزن النظري: '+
+  fmt(weightPerMeter)+' kg/m | '+
+  fmt(weightPerMeter*0.3048)+' kg/ft';
+}
+
+$('pipeWeightOD').addEventListener('input',calculatePipeWeight);
+$('pipeWeightID').addEventListener('input',calculatePipeWeight);
+$('pipeWeightDensity').addEventListener('input',calculatePipeWeight);
+$('pipeWeightDiameterUnit').addEventListener('change',calculatePipeWeight);
+
+
+function calculatePipeMetalVolume(){
+ const od=Number($('pipeMetalOD').value);
+ const id=Number($('pipeMetalID').value);
+ const length=Number($('pipeMetalLength').value);
+ const diameterUnit=$('pipeMetalDiameterUnit').value;
+ const lengthUnit=$('pipeMetalLengthUnit').value;
+ const result=$('pipeMetalResult');
+
+ if(!Number.isFinite(od)||!Number.isFinite(id)||
+    !Number.isFinite(length)||od<=0||id<=0||
+    length<=0||od<=id){
+  result.textContent='أدخل قيماً صحيحة، ويجب أن يكون OD أكبر من ID';
+  return;
+ }
+
+ const diameterFactor=diameterUnit==='mm'?0.001:
+  diameterUnit==='inch'?0.0254:1;
+ const lengthInMeters=lengthUnit==='ft'?length*0.3048:length;
+ const outer=od*diameterFactor;
+ const inner=id*diameterFactor;
+ const metalArea=Math.PI/4*(outer*outer-inner*inner);
+ const volume=metalArea*lengthInMeters;
+
+ result.textContent='حجم معدن الأنبوب: '+
+  fmt(volume)+' m³ | '+fmt(volume*1000)+' L';
+}
+
+$('pipeMetalOD').addEventListener('input',calculatePipeMetalVolume);
+$('pipeMetalID').addEventListener('input',calculatePipeMetalVolume);
+$('pipeMetalLength').addEventListener('input',calculatePipeMetalVolume);
+$('pipeMetalDiameterUnit').addEventListener('change',calculatePipeMetalVolume);
+$('pipeMetalLengthUnit').addEventListener('change',calculatePipeMetalVolume);
+
+
+
+
+
+
+
+
+
+function calculateOilPipelineVolume(){
+ const length=Number($('oilPipelineLength').value);
+ const diameter=Number($('oilPipelineDiameter').value);
+
+ if($('oilPipelineLength').value.trim()===''||
+    $('oilPipelineDiameter').value.trim()===''||
+    !Number.isFinite(length)||!Number.isFinite(diameter)||
+    length<=0||diameter<=0){
+  $('oilPipelineResult').textContent='أدخل طولاً وقطراً أكبر من صفر';
+  return;
+ }
+
+ const diameterM=diameter*0.0254;
+ const lengthM=length*1000;
+ const volumeM3=Math.PI*Math.pow(diameterM/2,2)*lengthM;
+
+ $('oilPipelineResult').textContent=
+  'كمية النفط: '+volumeM3.toFixed(3)+' m³ | '+
+  (volumeM3*1000).toFixed(2)+' L | '+
+  (volumeM3/0.158987294928).toFixed(2)+' bbl';
+}
+
+function calculateOilViscosity(){
+ const mode=$('oilViscosityMode').value;
+ const viscosity=Number($('oilViscosityValue').value);
+ const density=Number($('oilViscosityDensity').value);
+
+ if($('oilViscosityValue').value.trim()===''||
+    $('oilViscosityDensity').value.trim()===''||
+    !Number.isFinite(viscosity)||!Number.isFinite(density)||
+    viscosity<=0||density<=0){
+  $('oilViscosityResult').textContent=
+   'أدخل لزوجة وكثافة أكبر من صفر';
+  return;
+ }
+
+ const densityGcm3=density/1000;
+ let result;
+
+ if(mode==='dynamic'){
+  result=viscosity/densityGcm3;
+  $('oilViscosityResult').textContent=
+   'اللزوجة الحركية: '+result.toFixed(2)+' cSt';
+ }else{
+  result=viscosity*densityGcm3;
+  $('oilViscosityResult').textContent=
+   'اللزوجة الديناميكية: '+result.toFixed(2)+' cP';
+ }
+}
+
+function calculateOilAPI(){
+ const mode=$('oilApiMode').value;
+ const value=Number($('oilApiValue').value);
+
+ if($('oilApiValue').value.trim()===''||
+    !Number.isFinite(value)||value<=0){
+  $('oilApiResult').textContent='أدخل قيمة صحيحة أكبر من صفر';
+  return;
+ }
+
+ let result;
+
+ if(mode==='sg'){
+  result=141.5/value-131.5;
+  $('oilApiResult').textContent='درجة API: '+result.toFixed(2);
+ }else{
+  if(value+131.5<=0){
+   $('oilApiResult').textContent='قيمة API غير صالحة';
+   return;
+  }
+  result=141.5/(value+131.5);
+  $('oilApiResult').textContent='الكثافة النوعية SG: '+result.toFixed(4);
+ }
+}
+
+function calculateOilDensity(){
+ const mass=Number($('oilDensityMass').value);
+ const volume=Number($('oilDensityVolume').value);
+
+ if($('oilDensityMass').value.trim()===''||
+    $('oilDensityVolume').value.trim()===''||
+    !Number.isFinite(mass)||!Number.isFinite(volume)||
+    mass<=0||volume<=0){
+  $('oilDensityResult').textContent=
+   'أدخل كتلة وحجماً أكبر من صفر';
+  return;
+ }
+
+ const density=mass/volume;
+ const gcm3=density/1000;
+ const ppg=density*0.008345404;
+
+ $('oilDensityResult').textContent=
+  'الكثافة: '+density.toFixed(2)+' kg/m³ | '+
+  gcm3.toFixed(4)+' g/cm³ | '+
+  ppg.toFixed(2)+' PPG';
+}
+
+function calculateOilFlowRate(){
+ const volume=Number($('oilFlowVolume').value);
+ const time=Number($('oilFlowTime').value);
+ const unit=$('oilFlowVolumeUnit').value;
+
+ if($('oilFlowVolume').value.trim()===''||
+    $('oilFlowTime').value.trim()===''||
+    !Number.isFinite(volume)||!Number.isFinite(time)||
+    volume<=0||time<=0){
+  $('oilFlowResult').textContent='أدخل حجماً وزمناً أكبر من صفر';
+  return;
+ }
+
+ const factors={m3:1,bbl:0.158987294928,L:0.001};
+ const volumeM3=volume*factors[unit];
+ const rateM3h=volumeM3/time;
+ const rateLmin=rateM3h*1000/60;
+ const rateBpd=rateM3h*24/0.158987294928;
+
+ $('oilFlowResult').textContent=
+  'معدل التدفق: '+rateM3h.toFixed(4)+' m³/h | '+
+  rateLmin.toFixed(2)+' L/min | '+
+  rateBpd.toFixed(2)+' bbl/day';
+}
+
+function calculateOilRateConversion(){
+ const value=Number($('oilRateValue').value);
+ const from=$('oilRateFrom').value;
+ const to=$('oilRateTo').value;
+
+ if(!Number.isFinite(value)||value<0){
+  $('oilRateResult').textContent='أدخل معدل إنتاج صحيحاً';
+  return;
+ }
+
+ const factors={
+  bpd:0.158987294928/86400,
+  m3d:1/86400,
+  lps:0.001,
+  lpm:0.001/60
+ };
+
+ const result=value*factors[from]/factors[to];
+ $('oilRateResult').textContent='معدل الإنتاج: '+result.toFixed(6)+' '+to;
+}
+
+
+
+
+
+
+
+function calculateTankFillingTime(){
+ const volume=Number($('tankFillTimeVolume').value);
+ const rate=Number($('tankFillTimeRate').value);
+
+ if($('tankFillTimeVolume').value.trim()===''||
+    $('tankFillTimeRate').value.trim()===''||
+    !Number.isFinite(volume)||!Number.isFinite(rate)||
+    volume<=0||rate<=0){
+  $('tankFillTimeResult').textContent=
+   'أدخل حجماً ومعدل ضخ أكبر من صفر';
+  return;
+ }
+
+ const hours=volume/rate;
+ const minutes=hours*60;
+
+ $('tankFillTimeResult').textContent=
+  'زمن الملء: '+hours.toFixed(2)+' ساعة | '+
+  minutes.toFixed(2)+' دقيقة';
+}
+
+function calculateTankEmptyingTime(){
+ const volume=Number($('tankEmptyVolume').value);
+ const rate=Number($('tankEmptyRate').value);
+
+ if($('tankEmptyVolume').value.trim()===''||
+    $('tankEmptyRate').value.trim()===''||
+    !Number.isFinite(volume)||!Number.isFinite(rate)||
+    volume<=0||rate<=0){
+  $('tankEmptyResult').textContent=
+   'أدخل حجماً ومعدل ضخ أكبر من صفر';
+  return;
+ }
+
+ const hours=volume/rate;
+ const minutes=hours*60;
+
+ $('tankEmptyResult').textContent=
+  'زمن التفريغ: '+hours.toFixed(2)+' ساعة | '+
+  minutes.toFixed(2)+' دقيقة';
+}
+
+
+function calculateWorkingTankCapacity(){
+ const total=Number($('workingTankTotal').value);
+ const reserve=Number($('workingTankReserve').value);
+
+ if($('workingTankTotal').value.trim()===''||
+    $('workingTankReserve').value.trim()===''||
+    !Number.isFinite(total)||!Number.isFinite(reserve)||
+    total<=0||reserve<0||reserve>=total){
+  $('workingTankResult').textContent=
+   'أدخل سعة كلية أكبر من صفر وحجماً احتياطياً أقل منها';
+  return;
+ }
+
+ const working=total-reserve;
+ const percentage=(working/total)*100;
+
+ $('workingTankResult').textContent=
+  'السعة التشغيلية: '+working.toFixed(3)+' m³ | '+
+  'نسبة السعة التشغيلية: '+percentage.toFixed(2)+'%';
+}
+
+
+function calculateConicalTankVolume(){
+ const radius=Number($('conicalTankRadius').value);
+ const height=Number($('conicalTankHeight').value);
+
+ if(!Number.isFinite(radius)||!Number.isFinite(height)||
+    radius<=0||height<=0){
+  $('conicalTankResult').textContent=
+   'أدخل نصف قطر وارتفاعاً أكبر من صفر';
+  return;
+ }
+
+ const volumeM3=(Math.PI*radius*radius*height)/3;
+ const liters=volumeM3*1000;
+ const barrels=volumeM3/0.158987294928;
+
+ $('conicalTankResult').textContent=
+  'حجم السائل: '+volumeM3.toFixed(3)+' m³ | '+
+  liters.toFixed(2)+' L | '+barrels.toFixed(3)+' bbl';
+}
+
+
+function calculateTankFillPercentage(){
+ const current=Number($('tankFillCurrent').value);
+ const capacity=Number($('tankFillCapacity').value);
+
+ if($('tankFillCurrent').value.trim()===''||
+    !Number.isFinite(current)||!Number.isFinite(capacity)||
+    current<0||capacity<=0||current>capacity){
+  $('tankFillResult').textContent=
+   'أدخل حجماً صحيحاً لا يتجاوز السعة الكلية للخزان';
+  return;
+ }
+
+ const percentage=(current/capacity)*100;
+ const remaining=capacity-current;
+
+ $('tankFillResult').textContent=
+  'نسبة الامتلاء: '+percentage.toFixed(2)+'% | '+
+  'الحجم المتبقي: '+remaining.toFixed(3)+' m³';
+}
+
+
+function calculateHorizontalTankVolume(){
+ const diameter=Number($('horizontalTankDiameter').value);
+ const length=Number($('horizontalTankLength').value);
+ const height=Number($('horizontalTankHeight').value);
+
+ if(!Number.isFinite(diameter)||!Number.isFinite(length)||
+    !Number.isFinite(height)||diameter<=0||length<=0||
+    height<=0||height>diameter){
+  $('horizontalTankResult').textContent=
+   'أدخل قطراً وطولاً صحيحين، واجعل ارتفاع النفط بين صفر وقطر الخزان';
+  return;
+ }
+
+ const r=diameter/2;
+ const h=height;
+ const segmentArea=
+  r*r*Math.acos((r-h)/r)-
+  (r-h)*Math.sqrt(2*r*h-h*h);
+
+ const volumeM3=segmentArea*length;
+ const liters=volumeM3*1000;
+ const barrels=volumeM3/0.158987294928;
+
+ $('horizontalTankResult').textContent=
+  'حجم النفط: '+volumeM3.toFixed(3)+' m³ | '+
+  liters.toFixed(2)+' L | '+barrels.toFixed(3)+' bbl';
+}
+
+
+function calculateVerticalTankVolume(){
+ const diameter=Number($('verticalTankDiameter').value);
+ const height=Number($('verticalTankHeight').value);
+
+ if(!Number.isFinite(diameter)||!Number.isFinite(height)||
+    diameter<=0||height<=0){
+  $('verticalTankResult').textContent='أدخل قطراً وارتفاعاً أكبر من صفر';
+  return;
+ }
+
+ const volumeM3=Math.PI*Math.pow(diameter/2,2)*height;
+ const liters=volumeM3*1000;
+ const barrels=volumeM3/0.158987294928;
+
+ $('verticalTankResult').textContent=
+  'حجم النفط: '+volumeM3.toFixed(3)+' m³ | '+
+  liters.toFixed(2)+' L | '+barrels.toFixed(3)+' bbl';
+}
+
+
+function calculateTankOilPressure(){
+ const height=Number($('tankOilHeight').value);
+ const density=Number($('tankOilDensity').value);
+ const gravity=9.80665;
+
+ if(!Number.isFinite(height)||!Number.isFinite(density)||
+    height<=0||density<=0){
+  $('tankOilPressureResult').textContent='أدخل ارتفاعاً وكثافة أكبر من صفر';
+  return;
+ }
+
+ const pressurePa=density*gravity*height;
+ const kPa=pressurePa/1000;
+ const bar=pressurePa/100000;
+ const psi=pressurePa/6894.757293168;
+
+ $('tankOilPressureResult').textContent=
+  'الضغط الهيدروستاتيكي: '+kPa.toFixed(3)+' kPa | '+
+  bar.toFixed(5)+' bar | '+psi.toFixed(3)+' psi';
+}
+
+function calculateAnnularCapacity(){
+ const casingID=Number($('annularCasingID').value);
+ const pipeOD=Number($('annularPipeOD').value);
+ const length=Number($('annularLength').value);
+ const lengthUnit=$('annularLengthUnit').value;
+
+ if(!Number.isFinite(casingID)||!Number.isFinite(pipeOD)||
+    !Number.isFinite(length)||casingID<=pipeOD||pipeOD<=0||length<=0){
+  $('annularResult').textContent='يجب أن يكون قطر الغلاف أكبر من قطر الأنبوب، وجميع القيم أكبر من صفر';
+  return;
+ }
+
+ const casingM=casingID/1000;
+ const pipeM=pipeOD/1000;
+ const lengthM=length*(lengthUnit==='ft'?0.3048:1);
+ const area=Math.PI/4*(casingM*casingM-pipeM*pipeM);
+ const volumeM3=area*lengthM;
+
+ $('annularResult').textContent=
+  'السعة الحلقية: '+(volumeM3*1000).toFixed(3)+' L | '+
+  volumeM3.toFixed(6)+' m³ | '+
+  (volumeM3/0.158987294928).toFixed(4)+' bbl';
+}
+
+function calculatePipeCapacity(){
+ const diameter=Number($('pipeCapacityID').value);
+ const length=Number($('pipeCapacityLength').value);
+ const diameterUnit=$('pipeCapacityDiameterUnit').value;
+ const lengthUnit=$('pipeCapacityLengthUnit').value;
+ const diameterFactors={mm:0.001,inch:0.0254,m:1};
+ if(!Number.isFinite(diameter)||!Number.isFinite(length)||diameter<=0||length<=0){
+  $('pipeCapacityResult').textContent='أدخل قيماً صحيحة أكبر من صفر';
+  return;
+ }
+ const diameterM=diameter*diameterFactors[diameterUnit];
+ const lengthM=length*(lengthUnit==='ft'?0.3048:1);
+ const volumeM3=Math.PI*Math.pow(diameterM/2,2)*lengthM;
+ const liters=volumeM3*1000;
+ const barrels=volumeM3/0.158987294928;
+ const gallons=liters/3.785411784;
+ $('pipeCapacityResult').textContent=
+  'السعة الداخلية: '+volumeM3.toFixed(6)+' m³ | '+
+  liters.toFixed(3)+' L | '+
+  barrels.toFixed(4)+' bbl | '+
+  gallons.toFixed(3)+' US gal';
+}
+
+function calculatePipeDiameterConversion(){
+ const value=Number($('pipeConvertValue').value);
+ const from=$('pipeDiameterFrom').value;
+ const to=$('pipeDiameterTo').value;
+ const result=$('pipeConvertResult');
+
+ if(!Number.isFinite(value)||value<=0){
+  result.textContent='أدخل قطراً أكبر من صفر';
+  return;
+ }
+
+ const factors={mm:0.001,inch:0.0254,m:1};
+ const meters=value*factors[from];
+ const converted=meters/factors[to];
+
+ result.textContent='القطر المحوّل: '+fmt(converted)+' '+to;
+}
+
+$('pipeConvertValue').addEventListener('input',calculatePipeDiameterConversion);
+
+$('pipeCapacityID').addEventListener('input',calculatePipeCapacity);
+
+
+$('oilRateValue').addEventListener('input',calculateOilRateConversion);
+$('oilRateFrom').addEventListener('change',calculateOilRateConversion);
+$('oilRateTo').addEventListener('change',calculateOilRateConversion);
+
+
+$('oilViscosityMode').addEventListener('change',calculateOilViscosity);
+$('oilViscosityValue').addEventListener('input',calculateOilViscosity);
+$('oilViscosityDensity').addEventListener('input',calculateOilViscosity);
+
+$('oilPipelineLength').addEventListener('input',calculateOilPipelineVolume);
+$('oilPipelineDiameter').addEventListener('input',calculateOilPipelineVolume);
+
+$('oilApiMode').addEventListener('change',calculateOilAPI);
+$('oilApiValue').addEventListener('input',calculateOilAPI);
+$('oilDensityMass').addEventListener('input',calculateOilDensity);
+$('oilDensityVolume').addEventListener('input',calculateOilDensity);
+$('oilFlowVolume').addEventListener('input',calculateOilFlowRate);
+$('oilFlowVolumeUnit').addEventListener('change',calculateOilFlowRate);
+$('oilFlowTime').addEventListener('input',calculateOilFlowRate);
+
+
+
+
+
+
+
+
+
+$('tankEmptyVolume').addEventListener('input',calculateTankEmptyingTime);
+$('tankEmptyRate').addEventListener('input',calculateTankEmptyingTime);
+
+$('tankFillTimeVolume').addEventListener('input',calculateTankFillingTime);
+$('tankFillTimeRate').addEventListener('input',calculateTankFillingTime);
+
+$('workingTankTotal').addEventListener('input',calculateWorkingTankCapacity);
+$('workingTankReserve').addEventListener('input',calculateWorkingTankCapacity);
+$('conicalTankRadius').addEventListener('input',calculateConicalTankVolume);
+$('conicalTankHeight').addEventListener('input',calculateConicalTankVolume);
+$('tankFillCurrent').addEventListener('input',calculateTankFillPercentage);
+$('tankFillCapacity').addEventListener('input',calculateTankFillPercentage);
+$('horizontalTankDiameter').addEventListener('input',calculateHorizontalTankVolume);
+$('horizontalTankLength').addEventListener('input',calculateHorizontalTankVolume);
+$('horizontalTankHeight').addEventListener('input',calculateHorizontalTankVolume);
+$('verticalTankDiameter').addEventListener('input',calculateVerticalTankVolume);
+$('verticalTankHeight').addEventListener('input',calculateVerticalTankVolume);
+$('tankOilHeight').addEventListener('input',calculateTankOilPressure);
+$('tankOilDensity').addEventListener('input',calculateTankOilPressure);
+
+$('annularCasingID').addEventListener('input',calculateAnnularCapacity);
+$('annularPipeOD').addEventListener('input',calculateAnnularCapacity);
+$('annularLength').addEventListener('input',calculateAnnularCapacity);
+$('annularLengthUnit').addEventListener('change',calculateAnnularCapacity);
+
+$('pipeCapacityLength').addEventListener('input',calculatePipeCapacity);
+$('pipeCapacityDiameterUnit').addEventListener('change',calculatePipeCapacity);
+$('pipeCapacityLengthUnit').addEventListener('change',calculatePipeCapacity);
+
+$('pipeDiameterFrom').addEventListener('change',calculatePipeDiameterConversion);
+$('pipeDiameterTo').addEventListener('change',calculatePipeDiameterConversion);
+
+function calculatePipeFlowVelocity(){
+ const rate=Number($('pipeFlowRate').value);
+ const rateUnit=$('pipeFlowRateUnit').value;
+ const diameter=Number($('pipeFlowDiameter').value);
+ const diameterUnit=$('pipeFlowDiameterUnit').value;
+ const result=$('pipeFlowResult');
+
+ if(!Number.isFinite(rate)||!Number.isFinite(diameter)||
+    rate<=0||diameter<=0){
+  result.textContent='أدخل معدل تدفق وقطراً داخلياً أكبر من صفر';
+  return;
+ }
+
+ const flowRate=rateUnit==='L/s'?rate/1000:
+  rateUnit==='L/min'?rate/60000:rate/3600;
+
+ const diameterInMeters=diameterUnit==='mm'?diameter/1000:
+  diameterUnit==='inch'?diameter*0.0254:diameter;
+
+ const area=Math.PI*Math.pow(diameterInMeters/2,2);
+ const velocity=flowRate/area;
+
+ result.textContent='سرعة الجريان: '+
+  fmt(velocity)+' m/s | '+
+  fmt(velocity*60)+' m/min';
+}
+
+$('pipeFlowRate').addEventListener('input',calculatePipeFlowVelocity);
+$('pipeFlowRateUnit').addEventListener('change',calculatePipeFlowVelocity);
+$('pipeFlowDiameter').addEventListener('input',calculatePipeFlowVelocity);
+$('pipeFlowDiameterUnit').addEventListener('change',calculatePipeFlowVelocity);
+
+$('pipeGivenCircumference').addEventListener('input',calculatePipeDiameter);
+$('pipeCircumferenceUnit').addEventListener('change',calculatePipeDiameter);
+
+$('pipeDiameter').addEventListener('input',calculatePipeCircumference);
+$('pipeDiameterUnit').addEventListener('change',calculatePipeCircumference);
+
 $('category').onchange=fillUnits;['amount','from','to'].forEach(x=>$(x).addEventListener('input',convert));fillCategories();
 let history=JSON.parse(localStorage.getItem('emadHistory')||'[]'),favorites=JSON.parse(localStorage.getItem('emadFavorites')||'[]');
 function saveRecord(type,text){history.unshift({type,text,date:new Date().toLocaleString()});history=history.slice(0,60);localStorage.setItem('emadHistory',JSON.stringify(history));renderHistory()}
