@@ -155,7 +155,9 @@ body.dark .solar-card h3{color:#e6f2ff}
   <label>وحدة الطول | Length Unit</label>
   <select id="pipeVolumeLengthUnit">
    <option value="m">m - متر</option>
+   <option value="km">km - كيلومتر</option>
    <option value="ft">ft - قدم</option>
+   <option value="inch">inch - بوصة</option>
   </select>
   <div class="result" id="pipeVolumeResult">أدخل القطر الداخلي والطول لحساب الحجم</div>
 
@@ -866,7 +868,9 @@ function calculatePipeVolume(){
 
  const diameterInMeters=diameterUnit==='mm'?diameter/1000:
   diameterUnit==='inch'?diameter*0.0254:diameter;
- const lengthInMeters=lengthUnit==='ft'?length*0.3048:length;
+ const lengthInMeters=lengthUnit==='km'?length*1000:
+  lengthUnit==='ft'?length*0.3048:
+  lengthUnit==='inch'?length*0.0254:length;
  const volume=Math.PI*Math.pow(diameterInMeters/2,2)*lengthInMeters;
 
  result.textContent='الحجم الداخلي: '+
